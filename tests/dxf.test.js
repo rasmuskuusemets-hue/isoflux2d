@@ -1,0 +1,12 @@
+const DXF = require('../src/dxf.js'); const fs = require('fs'); const path = require('path');
+let fail = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'VIGA ') + m); if (!c) fail++; };
+const r = DXF.extract(DXF.parse(fs.readFileSync(path.join(__dirname, 'data/detail.dxf'), 'utf8')));
+ok(r.units === 4, 'ühik mm');
+const areas = l => r.regions.filter(g => g.layer === l).map(g => Math.round(DXF.area(g.pts))).sort((a, b) => a - b);
+ok(JSON.stringify(areas('BETOON')) === '[220000,220000,400000]', 'BETOON: polüjoon, viirutus ja plokk (INSERT)');
+ok(JSON.stringify(areas('SOOJUSTUS')) === '[133500,133500]', 'SOOJUSTUS: polüjoone- ja servaviirutus');
+ok(r.regions.find(g => g.layer === 'PUIT').holes.length === 1, 'aukudega viirutus');
+ok(Math.abs(areas('TORU')[1] - (10000 + Math.PI * 2500 / 2)) < 30, 'kaarega (bulge) polüjoon');
+const f = DXF.faces(r.lines.filter(l => l.layer === 'KROHV').map(l => [l.a[0], l.a[1], l.b[0], l.b[1]]), 0.5);
+ok(f.length === 2 && f.every(x => Math.round(x.area) === 8900), 'eraldi joontest suletud pinnad (Täida)');
+console.log(fail ? fail + ' testi ebaõnnestus' : 'Kõik DXF testid läbitud'); process.exit(fail ? 1 : 0);

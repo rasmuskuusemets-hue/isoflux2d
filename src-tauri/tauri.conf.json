@@ -1,0 +1,55 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "IsoFlux2D",
+  "mainBinaryName": "soojussild",
+  "version": "../package.json",
+  "identifier": "ee.soojussild.app",
+  "build": {
+    "frontendDist": "../dist",
+    "beforeBuildCommand": "npm run build",
+    "beforeDevCommand": "npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "IsoFlux2D",
+        "width": 1400,
+        "height": 900,
+        "minWidth": 900,
+        "minHeight": 600,
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "createUpdaterArtifacts": true,
+    "category": "Productivity",
+    "shortDescription": "Soojussildade ja niiskuse 2D-arvutus",
+    "longDescription": "Tasuta programm ehitusdetailide kahemõõtmeliseks soojusjuhtivuse ja veeauru difusiooni arvutuseks: L2D, psi, U, fRsi, kastepunkt.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": { "languages": ["Estonian", "English"], "displayLanguageSelector": false }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQ2MDIxMzIyNkJCNEIyMzkKUldRNXNyUnJJaE1DMXQrL1dmRGhPOGhrY0p5V20wYnlLdFBDeFV3c2phNk9IamthOEluak5vYUoK",
+      "endpoints": [
+        "https://github.com/rasmuskuusemets-hue/isoflux2d/releases/latest/download/latest.json"
+      ],
+      "windows": { "installMode": "passive" }
+    }
+  }
+}

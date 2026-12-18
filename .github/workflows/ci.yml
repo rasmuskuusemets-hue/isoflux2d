@@ -1,0 +1,22 @@
+# Igal muudatusel: arvutus-, DXF- ja raamatukogu testid ning kasutajaliidese ehitus.
+name: Testid
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Kontrolli materjalide raamatukogu faili
+        run: node -e "const d=require('./src/materials.json'); if(!d.version||!d.materials.every(m=>m.id&&m.name&&m.lambda>0&&m.mu>0)) process.exit(1); console.log('materials.json', d.version, d.materials.length)"
