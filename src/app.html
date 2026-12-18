@@ -191,7 +191,7 @@ dialog textarea{width:100%;height:200px;font:12px/1.4 ui-monospace,monospace}
 
     <section class="pane" id="p-bc">
       <h3>Piirtingimused</h3>
-      <p class="note" style="margin:0 0 8px">Vali piirtingimus ja joonista tööriistaga „Piir“ joon mööda detaili serva. Serv, millel joont pole, on adiabaatne (soojusvoog puudub). R<sub>s</sub> ühik m²K/W.</p>
+      <p class="note" style="margin:0 0 8px">Vali piirtingimus ja joonista tööriistaga „Piir“ joon mööda detaili serva. Serv, millel joont pole, on adiabaatne (soojus- ja niiskusvoog puudub) – nagu THERMi „Adiabatic“. Lõikeservad võib selguse mõttes märkida ka piirtingimusega „Adiabaatne“; tulemust see ei muuda. R<sub>s</sub> ühik m²K/W.</p>
       <div class="heads" style="grid-template-columns:20px 24px minmax(0,1fr) 48px 48px 44px 28px"><span></span><span></span><span>Nimetus</span><span>T, °C</span><span>R<sub>s</sub></span><span>RH, %</span><span></span></div>
       <div id="bcList"></div>
       <button id="addBC" class="addbtn">+ Lisa piirtingimus</button>
@@ -415,8 +415,9 @@ function normalize(m) {
   const ex = exampleModel(); m.psi = m.psi || []; m.bcLines = m.bcLines || []; m.dims = m.dims || []; m.bg = m.bg || []; m.vbs = m.vbs || []; m.probes = m.probes || [];
   m.form = Object.assign({measure: 'ruumi sisemõõdud', A: {mode: 'none', value: null, det: null}, P: {mode: 'none', value: null, det: null}, vb: null, limit: 0.8, comments: '', thick: {}}, m.form || {});
   for (const x of m.materials) { const e = ex.materials.find(e => e.id === x.id); if (x.mu === undefined) x.mu = e ? e.mu : null; if (x.sd === undefined && e && e.sd != null) x.sd = e.sd; }
-  const Tmax = Math.max(...m.bcs.map(b => b.T));
-  for (const b of m.bcs) if (!Number.isFinite(b.RH)) b.RH = b.T === Tmax ? 50 : 90;
+  if (!m.bcs.some(b => b.adiabatic)) m.bcs.push({id: 'adiab', name: 'Adiabaatne', adiabatic: true, T: null, Rs: null, RH: null, color: '#8a8f98'});
+  const Tmax = Math.max(...m.bcs.filter(b => !b.adiabatic).map(b => b.T));
+  for (const b of m.bcs) if (!b.adiabatic && !Number.isFinite(b.RH)) b.RH = b.T === Tmax ? 50 : 90;
 }
 function persist() { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch (e) {} }
 function setModel(m) { M = m; det().model = m; }
@@ -791,10 +792,10 @@ function draw() {
   }
   for (const s of M.shapes) { path(s.pts, s.holes); ctx.strokeStyle = res ? 'rgba(0,0,0,.55)' : ink; ctx.globalAlpha = res ? 1 : 0.7; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1; }
   // piirijooned
-  const bcC = new Map(M.bcs.map(b => [b.id, b.color]));
+  const bcC = new Map(M.bcs.map(b => [b.id, b.color])), adiabIds = new Set(M.bcs.filter(b => b.adiabatic).map(b => b.id));
   for (const l of M.bcLines) {
     const a = toS(l.a[0], l.a[1]), b = toS(l.b[0], l.b[1]);
-    ctx.strokeStyle = bcC.get(l.bc) || '#888'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    const ad = adiabIds.has(l.bc); ctx.strokeStyle = bcC.get(l.bc) || '#888'; ctx.lineWidth = ad ? 3 : 4; ctx.lineCap = ad ? 'butt' : 'round'; if (ad) ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]);
   }
   // aurutõkked
   for (const v of M.vbs) { ctx.strokeStyle = '#c026d3'; ctx.lineWidth = 3; ctx.setLineDash([9, 5]); ctx.beginPath(); v.pts.forEach((p, i) => { const q = toS(p[0], p[1]); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.stroke(); ctx.setLineDash([]); }
@@ -860,7 +861,7 @@ function renderMats() {
   $('matList').innerHTML = M.materials.map(m => `<div class="row" data-id="${esc(m.id)}"><input type="radio" name="am" ${m.id === activeMat ? 'checked' : ''} aria-label="Aktiivne"><input type="color" value="${esc(m.color)}" data-f="color" aria-label="Värv"><input value="${esc(m.name)}" data-f="name" aria-label="Nimetus"><input type="number" step="any" min="0" value="${m.lambda}" data-f="lambda" aria-label="λ"><input type="number" step="any" min="0" value="${m.mu ?? ''}" data-f="mu" aria-label="μ"><input type="number" step="any" min="0" value="${m.sd ?? ''}" data-f="sd" aria-label="sd"><button class="x" data-star title="Salvesta minu raamatukokku">★</button><button class="x" data-del title="Kustuta">×</button></div>`).join('');
 }
 function renderBCs() {
-  $('bcList').innerHTML = M.bcs.map(b => `<div class="row bc" data-id="${esc(b.id)}"><input type="radio" name="ab" ${b.id === activeBC ? 'checked' : ''} aria-label="Aktiivne"><input type="color" value="${esc(b.color)}" data-f="color" aria-label="Värv"><input value="${esc(b.name)}" data-f="name" aria-label="Nimetus"><input type="number" step="any" value="${b.T}" data-f="T" aria-label="Temperatuur"><input type="number" step="any" min="0" value="${b.Rs}" data-f="Rs" aria-label="Pinnatakistus"><input type="number" step="any" min="0" max="100" value="${b.RH}" data-f="RH" aria-label="Suhteline niiskus"><button class="x" data-del title="Kustuta">×</button></div>`).join('');
+  $('bcList').innerHTML = M.bcs.map(b => b.adiabatic ? `<div class="row bc" data-id="${esc(b.id)}"><input type="radio" name="ab" ${b.id === activeBC ? 'checked' : ''} aria-label="Aktiivne"><input type="color" value="${esc(b.color)}" data-f="color" aria-label="Värv"><input value="${esc(b.name)}" data-f="name" aria-label="Nimetus"><span class="note" style="grid-column:span 3;margin:0;align-self:center">q = 0 (lõikeserv, sümmeetriatelg)</span><span></span></div>` : `<div class="row bc" data-id="${esc(b.id)}"><input type="radio" name="ab" ${b.id === activeBC ? 'checked' : ''} aria-label="Aktiivne"><input type="color" value="${esc(b.color)}" data-f="color" aria-label="Värv"><input value="${esc(b.name)}" data-f="name" aria-label="Nimetus"><input type="number" step="any" value="${b.T}" data-f="T" aria-label="Temperatuur"><input type="number" step="any" min="0" value="${b.Rs}" data-f="Rs" aria-label="Pinnatakistus"><input type="number" step="any" min="0" max="100" value="${b.RH}" data-f="RH" aria-label="Suhteline niiskus"><button class="x" data-del title="Kustuta">×</button></div>`).join('');
 }
 function bindList(el, arrName, setActive) {
   el.addEventListener('change', e => {
@@ -943,7 +944,7 @@ function renderSelInner() {
       <p class="note">Kiirklahvid: Ctrl+C / Ctrl+V kopeeri ja kleebi, Ctrl+D kopeeri, Alt+lohistamine kopeerib hiirega, nooled nihutavad haaramisvõrgu sammu võrra (Shift ×10), Ctrl+A valib kõik. Kattuvate kujundite puhul kehtib eespool olev kujund.</p>`;
   } else {
     const l = M.bcLines.find(x => x.id === sel.id); if (!l) { sel = null; return renderSel(); }
-    const opts = M.bcs.map(b => `<option value="${esc(b.id)}" ${b.id === l.bc ? 'selected' : ''}>${esc(b.name)} (${b.T} °C)</option>`).join('');
+    const opts = M.bcs.map(b => `<option value="${esc(b.id)}" ${b.id === l.bc ? 'selected' : ''}>${esc(b.name)} (${b.adiabatic ? 'q = 0' : b.T + ' °C'})</option>`).join('');
     box.innerHTML = `<h3>Piirijoon</h3><label class="lab">Piirtingimus<select data-g="bc" style="width:100%">${opts}</select></label><div class="grid4" style="margin-top:8px"><label>x₁<input type="number" step="any" data-g="ax" value="${l.a[0]}"></label><label>y₁<input type="number" step="any" data-g="ay" value="${l.a[1]}"></label><label>x₂<input type="number" step="any" data-g="bx" value="${l.b[0]}"></label><label>y₂<input type="number" step="any" data-g="by" value="${l.b[1]}"></label></div><div class="flex" style="margin-top:10px"><button data-a="del">Kustuta</button></div>`;
   }
 }
@@ -1162,7 +1163,7 @@ function compute(model, o) {
       const N = r.T.length, phi = new Float32Array(N);
       let maxPhi = 0, cond = 0, mould = 0, maxAt = null; const G = r.grid;
       for (let c = 0; c < N; c++) { if (r.matIdx[c] < 0) continue; const f = rv.T[c] / psat(r.T[c]); phi[c] = f; if (f > maxPhi) { maxPhi = f; maxAt = c; } if (f >= 1) cond++; if (f >= 0.8) mould++; }
-      const ib = model.bcs.find(b => b.T === r.Ti), pi = (ib.RH / 100) * psat(r.Ti);
+      const ib = model.bcs.find(b => !b.adiabatic && b.T === r.Ti), pi = (ib.RH / 100) * psat(r.Ti);
       const cellA = (G.h * G.h) / 100; // cm²
       r.moist = {phi, maxPhi, condA: cond * cellA, mouldA: mould * cellA, RHi: ib.RH, pi, Td: dewT(pi), T80: dewT(pi / 0.8),
         maxAt: maxAt == null ? null : [G.minX + ((maxAt % G.nx) + 0.5) * G.h, G.minY + (((maxAt / G.nx) | 0) + 0.5) * G.h]};

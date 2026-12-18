@@ -184,7 +184,7 @@ export function build(opt) {
     }
     const bcOf = new Map(m.bcs.map(x => [x.id, x]));
     doc.setLineCap('round');
-    for (const l of m.bcLines) { const bc = bcOf.get(l.bc); doc.setDrawColor(...hex(bc?.color)); doc.setLineWidth(0.8); doc.line(X(l.a[0]), Y(l.a[1]), X(l.b[0]), Y(l.b[1])); }
+    for (const l of m.bcLines) { const bc = bcOf.get(l.bc); doc.setDrawColor(...hex(bc?.color)); doc.setLineWidth(bc && bc.adiabatic ? 0.5 : 0.8); if (bc && bc.adiabatic) doc.setLineDashPattern([0.8, 0.8], 0); doc.line(X(l.a[0]), Y(l.a[1]), X(l.b[0]), Y(l.b[1])); doc.setLineDashPattern([], 0); }
     doc.setLineCap('butt');
     doc.setDrawColor(192, 38, 211); doc.setLineWidth(0.5); doc.setLineDashPattern([1.6, 0.9], 0);
     for (const v of (m.vbs || [])) for (let i = 0; i + 1 < v.pts.length; i++) doc.line(X(v.pts[i][0]), Y(v.pts[i][1]), X(v.pts[i + 1][0]), Y(v.pts[i + 1][1]));
@@ -199,13 +199,13 @@ export function build(opt) {
     let ly = y0; const colW = w / 2; let k = 0;
     text('Tingmärgid', x0, ly, { size: 8, bold: true }); ly += 4.2;
     const items = [...mats.map((x, i) => ({ t: 'm', n: i + 1, c: x.color, s: `${x.name}${isNum(x.lambda) ? `  (λ ${numAuto(x.lambda)} W/(m·K))` : ''}` })),
-      ...m.bcs.filter(x => m.bcLines.some(l => l.bc === x.id)).map(x => ({ t: 'b', c: x.color, s: `${x.name}${isNum(x.T) ? `  T ${numAuto(x.T)} °C` : ''}${isNum(x.Rs) ? `, Rs ${numAuto(x.Rs)} m²K/W` : ''}` })),
+      ...m.bcs.filter(x => m.bcLines.some(l => l.bc === x.id)).map(x => ({ t: 'b', c: x.color, ad: x.adiabatic, s: x.adiabatic ? `${x.name} (soojusvoog 0)` : `${x.name}${isNum(x.T) ? `  T ${numAuto(x.T)} °C` : ''}${isNum(x.Rs) ? `, Rs ${numAuto(x.Rs)} m²K/W` : ''}` })),
       ...(m.vbs || []).map(v => ({ t: 'v', s: `${v.name || 'Aurutõke'} (joon)${isNum(v.sd) ? `  sd ${numAuto(v.sd)} m` : ''}` }))];
     for (const it of items) {
       const x = x0 + (k % 2) * colW, y = ly + Math.floor(k / 2) * 4.6;
       if (it.t === 'm') { doc.setFillColor(...hex(it.c)); doc.setDrawColor(60); doc.setLineWidth(0.15); doc.rect(x, y - 2.7, 5, 3.2, 'FD'); text(String(it.n), x + 2.5, y - 0.3, { size: 5.5, bold: true, align: 'center' }); }
       else if (it.t === 'v') { doc.setDrawColor(192, 38, 211); doc.setLineWidth(0.5); doc.setLineDashPattern([1.6, 0.9], 0); doc.line(x, y - 1.1, x + 5, y - 1.1); doc.setLineDashPattern([], 0); }
-      else { doc.setDrawColor(...hex(it.c)); doc.setLineWidth(0.8); doc.line(x, y - 1.1, x + 5, y - 1.1); }
+      else { doc.setDrawColor(...hex(it.c)); doc.setLineWidth(0.8); if (it.ad) doc.setLineDashPattern([0.8, 0.8], 0); doc.line(x, y - 1.1, x + 5, y - 1.1); doc.setLineDashPattern([], 0); }
       text(it.s, x + 7, y, { size: 7, maxW: colW - 9 });
       k++;
     }
@@ -363,7 +363,7 @@ export function build(opt) {
     ({ pg, y } = ensure(pg, y, 20));
     text('Piirtingimused', a.x, y + 2, { size: 9, bold: true }); y += 5;
     t = table(pg, y, [{ h: 'Piirtingimus', w: 70 }, { h: 'T, °C', w: 25, align: 'right' }, { h: 'Rs, m²K/W', w: 25, align: 'right' }, { h: 'RH, %', w: 25, align: 'right' }, { h: '', w: 0 }],
-      m.bcs.filter(b => m.bcLines.some(l => l.bc === b.id)).map(b => [b.name || '', numAuto(b.T), numAuto(b.Rs), numAuto(b.RH), '']));
+      m.bcs.filter(b => m.bcLines.some(l => l.bc === b.id)).map(b => [b.name || '', numAuto(b.T), numAuto(b.Rs), numAuto(b.RH), b.adiabatic ? 'adiabaatne, q = 0' : '']));
     pg = t.pg; y = t.y;
     note(pg, y, 'Tühi lahter tähendab, et väärtust ei ole sisestatud. Programm ei tuleta puuduvaid andmeid (nt sd väärtust μ ja paksuse kaudu). Piiridel, millel piirtingimust ei ole, on soojusvoog null (adiabaatne).');
   }
@@ -446,7 +446,7 @@ export function build(opt) {
     let y3 = heading(pg3, 'Mudelis kirjeldatud ääretingimused ja materjalid', 'Väärtused nii, nagu need on sisestatud; tühi lahter – andmed puuduvad');
     ({ pg: pg3, y: y3 } = section(pg3, y3, 'ÄÄRETINGIMUSED'));
     t = table(pg3, y3, [{ h: 'Nimetus', w: 70 }, { h: 'θ, °C', w: 22, align: 'right' }, { h: 'Rs, m²K/W', w: 26, align: 'right' }, { h: 'RH, %', w: 20, align: 'right' }, { h: '', w: 0 }],
-      m.bcs.filter(x => m.bcLines.some(l => l.bc === x.id)).map(x => [x.name || '', numAuto(x.T), numAuto(x.Rs), numAuto(x.RH), '']).concat(r && isNum(r.fRsi25) ? [['fRsi arvutus: sisepind', numAuto(r.Ti), '0,25', '', 'EN ISO 13788']] : []));
+      m.bcs.filter(x => m.bcLines.some(l => l.bc === x.id)).map(x => [x.name || '', numAuto(x.T), numAuto(x.Rs), numAuto(x.RH), x.adiabatic ? 'adiabaatne, q = 0' : '']).concat(r && isNum(r.fRsi25) ? [['fRsi arvutus: sisepind', numAuto(r.Ti), '0,25', '', 'EN ISO 13788']] : []));
     pg3 = t.pg; y3 = t.y;
     ({ pg: pg3, y: y3 } = section(pg3, y3, 'MATERJALID'));
     t = table(pg3, y3, [{ h: 'Nr', w: 9 }, { h: '', w: 8, swatch: true }, { h: 'Materjal', w: 62 }, { h: 'Paksus, mm', w: 20, align: 'right' }, { h: 'λ, W/(m·K)', w: 21, align: 'right' }, { h: 'μ, –', w: 20, align: 'right' }, { h: 'sd, m', w: 0, align: 'right' }],
