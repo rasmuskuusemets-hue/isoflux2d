@@ -41,7 +41,7 @@ function interiorPoint(poly) {
 export function fits(m, scale) {
   let b = [Infinity, Infinity, -Infinity, -Infinity];
   const add = p => { b[0] = Math.min(b[0], p[0]); b[1] = Math.min(b[1], p[1]); b[2] = Math.max(b[2], p[0]); b[3] = Math.max(b[3], p[1]); };
-  m.shapes.forEach(s => s.pts.forEach(add)); m.bcLines.forEach(l => { add(l.a); add(l.b); });
+  m.shapes.forEach(s => s.pts.forEach(add)); m.bcLines.forEach(l => { add(l.a); add(l.b); }); (m.vbs || []).forEach(v => v.pts.forEach(add));
   (m.dims || []).forEach(dd => { dd.pts.forEach(add); add(dd.dir === 'h' ? [dd.pts[0][0], dd.off] : [dd.off, dd.pts[0][1]]); });
   if (!isFinite(b[0])) return true;
   const pad = 12 * scale, mw = (b[2] - b[0] + 2 * pad) / scale, mh = (b[3] - b[1] + 2 * pad) / scale;
@@ -154,7 +154,7 @@ export function build(opt) {
   function modelBox(m) {
     let b = [Infinity, Infinity, -Infinity, -Infinity];
     const add = p => { b[0] = Math.min(b[0], p[0]); b[1] = Math.min(b[1], p[1]); b[2] = Math.max(b[2], p[0]); b[3] = Math.max(b[3], p[1]); };
-    m.shapes.forEach(s => s.pts.forEach(add)); m.bcLines.forEach(l => { add(l.a); add(l.b); });
+    m.shapes.forEach(s => s.pts.forEach(add)); m.bcLines.forEach(l => { add(l.a); add(l.b); }); (m.vbs || []).forEach(v => v.pts.forEach(add));
     (m.dims || []).forEach(dd => { dd.pts.forEach(add); add(dd.dir === 'h' ? [dd.pts[0][0], dd.off] : [dd.off, dd.pts[0][1]]); });
     return isFinite(b[0]) ? b : [0, 0, 100, 100];
   }
@@ -186,7 +186,11 @@ export function build(opt) {
     doc.setLineCap('round');
     for (const l of m.bcLines) { const bc = bcOf.get(l.bc); doc.setDrawColor(...hex(bc?.color)); doc.setLineWidth(0.8); doc.line(X(l.a[0]), Y(l.a[1]), X(l.b[0]), Y(l.b[1])); }
     doc.setLineCap('butt');
+    doc.setDrawColor(192, 38, 211); doc.setLineWidth(0.5); doc.setLineDashPattern([1.6, 0.9], 0);
+    for (const v of (m.vbs || [])) for (let i = 0; i + 1 < v.pts.length; i++) doc.line(X(v.pts[i][0]), Y(v.pts[i][1]), X(v.pts[i + 1][0]), Y(v.pts[i + 1][1]));
+    doc.setLineDashPattern([], 0);
     for (const dd of (m.dims || [])) drawDim(dd, X, Y, sc);
+    for (const pr of (m.probes || [])) { const px = X(pr.p[0]), py = Y(pr.p[1]); doc.setDrawColor(0); doc.setFillColor(255, 255, 255); doc.setLineWidth(0.25); doc.circle(px, py, 0.9, 'FD'); doc.line(px - 1.8, py, px - 0.9, py); doc.line(px + 0.9, py, px + 1.8, py); doc.line(px, py - 1.8, px, py - 0.9); doc.line(px, py + 0.9, px, py + 1.8); text(pr.name || '', px + 1.6, py - 1.3, { size: 6, bold: true }); }
     if (r && r.minAt) { const px = X(r.minAt[0]), py = Y(r.minAt[1]); doc.setFillColor(255, 255, 255); doc.setDrawColor(0); doc.setLineWidth(0.3); doc.circle(px, py, 1.3, 'FD'); text(`θsi,min ${num(r.Tsi_min, 1)} °C`, px + 2.2, py - 1.6, { size: 6.5, bold: true }); }
     doc.restoreGraphicsState();
     doc.setDrawColor(180); doc.setLineWidth(0.15); doc.rect(da.x, da.y, da.w, da.h);
@@ -195,17 +199,19 @@ export function build(opt) {
     let ly = y0; const colW = w / 2; let k = 0;
     text('Tingmärgid', x0, ly, { size: 8, bold: true }); ly += 4.2;
     const items = [...mats.map((x, i) => ({ t: 'm', n: i + 1, c: x.color, s: `${x.name}${isNum(x.lambda) ? `  (λ ${numAuto(x.lambda)} W/(m·K))` : ''}` })),
-      ...m.bcs.filter(x => m.bcLines.some(l => l.bc === x.id)).map(x => ({ t: 'b', c: x.color, s: `${x.name}${isNum(x.T) ? `  T ${numAuto(x.T)} °C` : ''}${isNum(x.Rs) ? `, Rs ${numAuto(x.Rs)} m²K/W` : ''}` }))];
+      ...m.bcs.filter(x => m.bcLines.some(l => l.bc === x.id)).map(x => ({ t: 'b', c: x.color, s: `${x.name}${isNum(x.T) ? `  T ${numAuto(x.T)} °C` : ''}${isNum(x.Rs) ? `, Rs ${numAuto(x.Rs)} m²K/W` : ''}` })),
+      ...(m.vbs || []).map(v => ({ t: 'v', s: `${v.name || 'Aurutõke'} (joon)${isNum(v.sd) ? `  sd ${numAuto(v.sd)} m` : ''}` }))];
     for (const it of items) {
       const x = x0 + (k % 2) * colW, y = ly + Math.floor(k / 2) * 4.6;
       if (it.t === 'm') { doc.setFillColor(...hex(it.c)); doc.setDrawColor(60); doc.setLineWidth(0.15); doc.rect(x, y - 2.7, 5, 3.2, 'FD'); text(String(it.n), x + 2.5, y - 0.3, { size: 5.5, bold: true, align: 'center' }); }
+      else if (it.t === 'v') { doc.setDrawColor(192, 38, 211); doc.setLineWidth(0.5); doc.setLineDashPattern([1.6, 0.9], 0); doc.line(x, y - 1.1, x + 5, y - 1.1); doc.setLineDashPattern([], 0); }
       else { doc.setDrawColor(...hex(it.c)); doc.setLineWidth(0.8); doc.line(x, y - 1.1, x + 5, y - 1.1); }
       text(it.s, x + 7, y, { size: 7, maxW: colW - 9 });
       k++;
     }
     return ly + Math.ceil(k / 2) * 4.6;
   }
-  const legendH = (m, mats) => Math.ceil((mats.length + m.bcs.filter(x => m.bcLines.some(l => l.bc === x.id)).length) / 2) * 4.6 + 8;
+  const legendH = (m, mats) => Math.ceil((mats.length + m.bcs.filter(x => m.bcLines.some(l => l.bc === x.id)).length + (m.vbs || []).length) / 2) * 4.6 + 8;
 
   // ---------- leht: joonis ----------
   function drawingPage(d) {
@@ -251,10 +257,19 @@ export function build(opt) {
   }
 
   // ---------- leht: tulemused ----------
+  function probeTable(pg, y, d) {
+    const r = d.result, has25 = r && r.T25, hasPhi = r && r.moist;
+    const cols = [{ h: 'Punkt', w: 22 }, { h: 'x, mm', w: 20, align: 'right' }, { h: 'y, mm', w: 20, align: 'right' }, { h: 'θ, °C', w: 22, align: 'right' }, { h: 'f, –', w: 18, align: 'right' }];
+    if (has25) cols.push({ h: 'θ (Rsi 0,25), °C', w: 30, align: 'right' }); if (hasPhi) cols.push({ h: 'φ, %', w: 18, align: 'right' }); cols.push({ h: '', w: 0 });
+    const rows = d.probes.map(v => { const row = [v.name || '', num(v.x, 1), num(v.y, 1), isNum(v.T) ? num(v.T, 2) : '', isNum(v.f) ? num(v.f, 3) : '']; if (has25) row.push(isNum(v.T25) ? num(v.T25, 2) : ''); if (hasPhi) row.push(isNum(v.phi) ? (v.phi >= 1 ? '> 100' : num(v.phi * 100, 0)) : ''); row.push(''); return row; });
+    const t = table(pg, y, cols, rows);
+    t.y = note(t.pg, t.y, 'θ – temperatuur sisestatud piirtingimustel, f = (θ − θe)/(θi − θe). Tühi lahter: punkt ei asu materjalis või sõlm on arvutamata.');
+    return t;
+  }
   function resultsPage(d) {
     let pg = newPage('portrait', { detail: d.name, content: 'Arvutustulemused' });
     const a = area(pg), r = d.result, m = d.model;
-    let y = heading(pg, 'Arvutustulemused', r ? 'Statsionaarne 2D-soojusjuhtivus (lõplike mahtude meetod), tulemused 1 m sügavuse kohta' : '');
+    let y = heading(pg, 'Arvutustulemused', r ? 'Statsionaarne 2D-soojusjuhtivus, tulemused 1 m sügavuse kohta' : '');
     if (!r) y = note(pg, y, 'Sõlme ei ole arvutatud või mudelit on pärast arvutust muudetud. Tulemuste lahtrid on tühjad.', [200, 40, 40]);
     // väljad
     const figs = [d.fieldT && { f: d.fieldT, t: 'Temperatuuriväli, °C' }, d.fieldPhi && { f: d.fieldPhi, t: 'Suhteline niiskus φ, %' }].filter(Boolean);
@@ -292,7 +307,8 @@ export function build(opt) {
     ];
     let t = table(pg, y, [{ h: 'Näitaja', w: 58 }, { h: 'Väärtus', w: 20, align: 'right' }, { h: 'Ühik', w: 17 }, { h: 'Märkus', w: 0 }], rows, { boldFirst: false });
     pg = t.pg; y = t.y;
-    if (r && r.moistMissing && r.moistMissing.length) y = note(pg, y, `Niiskusarvutust ei tehtud: materjali(de)l puudub μ-väärtus – ${r.moistMissing.join(', ')}.`, [200, 40, 40]);
+    if (r && r.moistMissing && r.moistMissing.length) y = note(pg, y, `Niiskusarvutust ei tehtud, andmed puuduvad: ${r.moistMissing.join(', ')}.`, [200, 40, 40]);
+    if ((d.probes || []).length) { ({ pg, y } = ensure(pg, y, 20)); text('Huvipunktid', a.x, y + 2, { size: 9, bold: true }); y += 5; t = probeTable(pg, y, d); pg = t.pg; y = t.y; }
     if (mo) {
       const ts = r.Tsi_min;
       const verdict = ts < mo.Td ? 'sisepinnal tekib kondensaat' : ts < mo.T80 ? 'sisepinnal on hallituse oht (φ ≥ 80 %)' : 'sisepinnal kondensaadi ega hallituse ohtu ei ole';
@@ -337,6 +353,13 @@ export function build(opt) {
     let t = table(pg, y, [{ h: 'Nr', w: 9 }, { h: '', w: 8, swatch: true }, { h: 'Materjal', w: 58 }, { h: 'λ, W/(m·K)', w: 21, align: 'right' }, { h: 'μ, –', w: 21, align: 'right' }, { h: 'sd, m', w: 18, align: 'right' }, { h: 'ρ, kg/m³', w: 18, align: 'right' }, { h: 'Allikas', w: 0 }],
       mats.map((x, i) => [String(i + 1), x.color, x.name || '', numAuto(x.lambda), numAuto(x.mu), numAuto(x.sd), numAuto(x.rho), x.libId ? (x.libId.startsWith('std.') ? `Standardraamatukogu${stdVersion ? ' ' + stdVersion : ''}` : x.libId.startsWith('imp.') ? 'Imporditud' : 'Kasutaja raamatukogu') : '']));
     pg = t.pg; y = t.y;
+    if ((m.vbs || []).length) {
+      ({ pg, y } = ensure(pg, y, 20));
+      text('Aurutõkked (joonena, soojuslikult arvestamata)', a.x, y + 2, { size: 9, bold: true }); y += 5;
+      t = table(pg, y, [{ h: 'Nimetus', w: 80 }, { h: 'sd, m', w: 25, align: 'right' }, { h: 'Pikkus joonisel, mm', w: 35, align: 'right' }, { h: '', w: 0 }],
+        m.vbs.map(v => [v.name || '', numAuto(v.sd), num(v.pts.reduce((s, p, i) => i ? s + Math.hypot(p[0] - v.pts[i - 1][0], p[1] - v.pts[i - 1][1]) : 0, 0), 0), '']));
+      pg = t.pg; y = t.y;
+    }
     ({ pg, y } = ensure(pg, y, 20));
     text('Piirtingimused', a.x, y + 2, { size: 9, bold: true }); y += 5;
     t = table(pg, y, [{ h: 'Piirtingimus', w: 70 }, { h: 'T, °C', w: 25, align: 'right' }, { h: 'Rs, m²K/W', w: 25, align: 'right' }, { h: 'RH, %', w: 25, align: 'right' }, { h: '', w: 0 }],
@@ -392,6 +415,7 @@ export function build(opt) {
       ['Madalaim temperatuur eraldi paikneval aurutõkkekihil', isNum(f.vbMin) ? num(f.vbMin, 2) : '', '°C', f.vbName || ''],
       ['Minimaalne temperatuuriindeks aurutõkkekihil', isNum(vbF) ? num(vbF, 3) : '', '–', '']]);
     pg = t.pg; y = t.y;
+    if ((d.probes || []).length) { ({ pg, y } = section(pg, y, 'HUVIPUNKTIDE TEMPERATUURID')); t = probeTable(pg, y, d); pg = t.pg; y = t.y; }
     ({ pg, y } = section(pg, y, 'KOMMENTAARID', 24));
     const ch = Math.max(14, text(f.comments || '', a.x + 2, y + 4, { size: 8, maxW: a.w - 4 }) + 4);
     doc.setDrawColor(200); doc.setLineWidth(0.15); doc.rect(a.x, y, a.w, ch);
@@ -426,7 +450,8 @@ export function build(opt) {
     pg3 = t.pg; y3 = t.y;
     ({ pg: pg3, y: y3 } = section(pg3, y3, 'MATERJALID'));
     t = table(pg3, y3, [{ h: 'Nr', w: 9 }, { h: '', w: 8, swatch: true }, { h: 'Materjal', w: 62 }, { h: 'Paksus, mm', w: 20, align: 'right' }, { h: 'λ, W/(m·K)', w: 21, align: 'right' }, { h: 'μ, –', w: 20, align: 'right' }, { h: 'sd, m', w: 0, align: 'right' }],
-      mats.map((x, i) => [String(i + 1), x.color, x.name || '', numAuto((f.thick || {})[x.id]), numAuto(x.lambda), numAuto(x.mu), numAuto(x.sd)]));
+      mats.map((x, i) => [String(i + 1), x.color, x.name || '', numAuto((f.thick || {})[x.id]), numAuto(x.lambda), numAuto(x.mu), numAuto(x.sd)])
+        .concat((m.vbs || []).map(v => ['–', '#c026d3', `${v.name || 'Aurutõke'} (joon)`, '', '', '', numAuto(v.sd)])));
     pg3 = t.pg; y3 = t.y;
     note(pg3, y3, r ? `Arvutus: ${r.methodText || ''} (${r.meshText || ''}), energiabilansi viga ${num(Math.abs(r.balance), 6)} W/m. Viited: EN ISO 10211, EN ISO 6946, EN ISO 13788.` : '');
   }

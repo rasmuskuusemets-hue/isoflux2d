@@ -19,4 +19,14 @@ const m2 = { materials: mats, shapes, bcs: [{ id: 'in', T: 20, Rs: 0.13 }, { id:
 const r2 = solveFEM(m2); const U = 1 / (0.13 + 0.04 + layers.reduce((s, l) => s + l[0] / 1000 / l[1], 0));
 ok(Math.abs(r2.L2D - U) < 1e-6, `kihiline sein (sh 0,2 mm kile): U ${r2.L2D.toFixed(6)} vs ${U.toFixed(6)}`);
 ok(Math.abs(r2.Tsi_min - (20 - 40 * U * 0.13)) < 1e-4, `kihiline sein: sisepinna temperatuur ${r2.Tsi_min.toFixed(4)}`);
+// 3. aurutõke joonena: kahekihiline sein, kile kihtide vahel ja kihi sees
+for (const [lab, xm] of [['kihtide piiril', 100], ['kihi sees', 160]]) {
+  const mv = { materials: [{ id: 'a', lambda: 1 / 10 }, { id: 'b', lambda: 1 / 1.5 }],
+    shapes: [{ type: 'rect', mat: 'a', pts: [[0, 0], [100, 0], [100, 1000], [0, 1000]] }, { type: 'rect', mat: 'b', pts: [[100, 0], [300, 0], [300, 1000], [100, 1000]] }],
+    bcs: [{ id: 'i', T: 1200, Rs: 0 }, { id: 'e', T: 400, Rs: 0 }], bcLines: [{ a: [0, 0], b: [0, 1000], bc: 'i' }, { a: [300, 0], b: [300, 1000], bc: 'e' }],
+    vbs: [{ id: 'v', pts: [[xm, 0], [xm, 1000]], sd: 20 }] };
+  const rv = solveFEM(mv, { quality: 'normal', membranes: mv.vbs });
+  const want = 800 / (0.1 * 10 + 0.2 * 1.5 + 20);
+  ok(Math.abs(rv.Qin - want) / want < 1e-6, `aurutõke ${lab}: voog ${rv.Qin.toFixed(5)} vs ${want.toFixed(5)}`);
+}
 console.log(fail ? fail + ' testi ebaõnnestus' : 'Kõik FEM testid läbitud'); process.exit(fail ? 1 : 0);

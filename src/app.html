@@ -412,7 +412,7 @@ function load() {
   M = det().model; activeMat = M.materials[0]?.id; activeBC = M.bcs[0]?.id;
 }
 function normalize(m) {
-  const ex = exampleModel(); m.psi = m.psi || []; m.bcLines = m.bcLines || []; m.dims = m.dims || []; m.bg = m.bg || [];
+  const ex = exampleModel(); m.psi = m.psi || []; m.bcLines = m.bcLines || []; m.dims = m.dims || []; m.bg = m.bg || []; m.vbs = m.vbs || []; m.probes = m.probes || [];
   m.form = Object.assign({measure: 'ruumi sisemõõdud', A: {mode: 'none', value: null, det: null}, P: {mode: 'none', value: null, det: null}, vb: null, limit: 0.8, comments: '', thick: {}}, m.form || {});
   for (const x of m.materials) { const e = ex.materials.find(e => e.id === x.id); if (x.mu === undefined) x.mu = e ? e.mu : null; if (x.sd === undefined && e && e.sd != null) x.sd = e.sd; }
   const Tmax = Math.max(...m.bcs.map(b => b.T));
@@ -439,7 +439,7 @@ function resize() {
 function fit() {
   let a = [Infinity, Infinity, -Infinity, -Infinity];
   for (const s of (M.bg || [])) for (const p of [[s[0], s[1]], [s[2], s[3]]]) { a[0] = Math.min(a[0], p[0]); a[1] = Math.min(a[1], p[1]); a[2] = Math.max(a[2], p[0]); a[3] = Math.max(a[3], p[1]); }
-  for (const s of M.shapes) for (const p of s.pts) { a[0] = Math.min(a[0], p[0]); a[1] = Math.min(a[1], p[1]); a[2] = Math.max(a[2], p[0]); a[3] = Math.max(a[3], p[1]); }
+  for (const p of [...M.shapes.flatMap(s => s.pts), ...M.vbs.flatMap(v => v.pts)]) { a[0] = Math.min(a[0], p[0]); a[1] = Math.min(a[1], p[1]); a[2] = Math.max(a[2], p[0]); a[3] = Math.max(a[3], p[1]); }
   if (!isFinite(a[0])) a = [-500, -500, 500, 500];
   const pad = 40, w = a[2] - a[0] || 100, h = a[3] - a[1] || 100;
   sc = Math.min((W - 2 * pad) / w, (H - 2 * pad - 30) / h);
@@ -448,17 +448,19 @@ function fit() {
 
 // ---------- Tööriistad ----------
 const ico = {
-  sel: '<path d="M5 3l14 8-6 2-3 6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  sel: '<path d="M5 3l14 8-6 2-3 6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/> Valitud kujundi nurkpunkte saab lohistada; serva keskel olev ring lisab uue punkti; klõps punktile + Delete kustutab punkti. Alt lohistamisel liigutab ainult seda kujundit (kattuvad punktid muidu liiguvad kaasa).',
   rect: '<rect x="4" y="6" width="16" height="12" fill="none" stroke="currentColor" stroke-width="2"/>',
   poly: '<path d="M4 18L7 5l10 3 3 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   bc: '<path d="M4 20L20 4" stroke="currentColor" stroke-width="4"/><circle cx="4" cy="20" r="2" fill="currentColor"/><circle cx="20" cy="4" r="2" fill="currentColor"/>',
   pan: '<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" fill="none" stroke="currentColor" stroke-width="1.8"/>',
   fill: '<path d="M5 11l7-7 7 7-7 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M19 15c1 2 2 3 2 4a2 2 0 0 1-4 0c0-1 1-2 2-4z" fill="currentColor"/>',
+  vb: '<path d="M3 18L21 6" stroke="currentColor" stroke-width="3" stroke-dasharray="4 3"/>',
+  pt: '<circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5" stroke="currentColor" stroke-width="2"/>',
   dim: '<path d="M3 8v8M21 8v8M3 12h18M6 14l2-4M17 14l2-4" fill="none" stroke="currentColor" stroke-width="1.8"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.9"/>',
   del: '<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>'
 };
-const TOOLS = [['sel', 'Vali', 'V'], ['pan', 'Liiguta', 'H'], ['rect', 'Ristkülik', 'R'], ['poly', 'Hulknurk', 'P'], ['fill', 'Täida', 'F'], ['bc', 'Piir', 'B'], ['dim', 'Mõõtkett', 'M'], ['copy', 'Kopeeri', 'Ctrl+D'], ['del', 'Kustuta', 'Del']];
+const TOOLS = [['sel', 'Vali', 'V'], ['pan', 'Liiguta', 'H'], ['rect', 'Ristkülik', 'R'], ['poly', 'Hulknurk', 'P'], ['fill', 'Täida', 'F'], ['bc', 'Piir', 'B'], ['vb', 'Aurutõke', 'A'], ['pt', 'Punkt', 'T'], ['dim', 'Mõõtkett', 'M'], ['copy', 'Kopeeri', 'Ctrl+D'], ['del', 'Kustuta', 'Del']];
 const SEP = new Set(['rect', 'bc', 'copy']);
 let tool = 'rect';
 $('tools').innerHTML = TOOLS.map(([k, n, s]) => `${SEP.has(k) ? '<hr>' : ''}<button data-k="${k}" title="${n} (${s})"><svg viewBox="0 0 24 24">${ico[k]}</svg>${n}</button>`).join('');
@@ -467,6 +469,8 @@ const HINTS = {
   sel: 'Klõps valib, Shift+klõps lisab valikusse. Lohista tühjal alal: vasakult paremale valib sees olevad, paremalt vasakule puudutatud. Alt+lohistamine kopeerib. Nooled nihutavad.',
   rect: 'Vajuta ja lohista, et joonistada ristkülik aktiivse materjaliga. Täpsed mõõdud: paneel „Materjalid“.',
   poly: 'Klõpsa nurkpunkte. Lõpeta klõpsuga esimesele punktile, topeltklõpsuga või Enteriga. Esc tühistab.',
+  vb: 'Aurutõkke kiht joonena: klõpsa punktid mööda kihti (nt sisevooderdise taha), lõpeta topeltklõpsu või Enteriga. Seejärel sisesta paneelil „Kujund“ kile sd väärtus.',
+  pt: 'Klõpsa konstruktsioonis huvipakkuvasse kohta – punkt näitab pärast arvutust selle koha temperatuuri (ja niiskust). Punkte saab tööriistaga „Vali“ lohistada ja paneelil „Kujund“ ümber nimetada.',
   bc: 'Lohista joon mööda detaili serva. Joon saab aktiivse piirtingimuse. Haarab nurkpunktidele.',
   fill: 'Klõpsa joontega piiratud ala sisse – ala täidetakse aktiivse materjaliga. Arvestab taustajoonist ja olemasolevaid kujundeid.',
   dim: 'Klõpsa järjest punkte, mida mõõta. Lõpeta Enteriga, topeltklõpsuga või klõpsuga viimasele punktile, seejärel klõpsa, kuhu mõõtjoon paigutada. Suund (rõhtne/püstine) tuleb kahest esimesest punktist.',
@@ -475,14 +479,17 @@ const HINTS = {
 function setTool(k) { tool = k; poly = null; dim = null; for (const b of $('tools').children) b.classList.toggle('on', b.dataset.k === k); if (typeof showHint === 'function') showHint(esc(HINTS[k] || ''), 9000); draw(); }
 
 // ---------- Haaramine ----------
-function snap(w, sx, sy) {
+function snap(w, sx, sy, excl) {
   let best = null, bd = 10;
   const pts = [];
   for (const s of M.shapes) for (const p of s.pts) pts.push(p);
   for (const l of M.bcLines) pts.push(l.a, l.b);
+  for (const v of M.vbs) for (const p of v.pts) pts.push(p);
+  if (vbDraft) for (const p of vbDraft) pts.push(p);
+  if (tool !== 'sel') for (const q of M.probes) pts.push(q.p);
   if (M.bg && M.bg.length < 40000 && $('bgShow').checked) for (const s of M.bg) pts.push([s[0], s[1]], [s[2], s[3]]);
   if (poly) for (const p of poly) pts.push(p);
-  for (const p of pts) { const [px, py] = toS(p[0], p[1]); const d = Math.hypot(px - sx, py - sy); if (d < bd) { bd = d; best = p; } }
+  for (const p of pts) { if (excl && excl.has(p)) continue; const [px, py] = toS(p[0], p[1]); const d = Math.hypot(px - sx, py - sy); if (d < bd) { bd = d; best = p; } }
   if (best) return {p: [best[0], best[1]], v: true};
   const g = Math.max(0.5, +$('snap').value || 10);
   return {p: [Math.round(w[0] / g) * g, Math.round(w[1] / g) * g], v: false};
@@ -520,14 +527,60 @@ function hitDim(w) {
   return null;
 }
 function hitLine(w) { let best = null, bd = 8 / sc; for (const l of M.bcLines) { const d = segD(w, l.a, l.b); if (d < bd) { bd = d; best = l; } } return best; }
+function hitVb(w) { let best = null, bd = 8 / sc; for (const v of M.vbs) for (let i = 0; i + 1 < v.pts.length; i++) { const d = segD(w, v.pts[i], v.pts[i + 1]); if (d < bd) { bd = d; best = v; } } return best; }
+// ---- nurkpunktide muutmine ----
+let selVert = null; // {ri, i}
+function editTarget() {
+  if (!sel) return null;
+  if (sel.k === 's' && sel.ids.length === 1) { const s = M.shapes.find(x => x.id === sel.id); return s ? {o: s, rings: [s.pts, ...(s.holes || [])], closed: true} : null; }
+  if (sel.k === 'v') { const v = M.vbs.find(x => x.id === sel.id); return v ? {o: v, rings: [v.pts], closed: false} : null; }
+  if (sel.k === 'l') { const l = M.bcLines.find(x => x.id === sel.id); return l ? {o: l, rings: [[l.a, l.b]], closed: false, fixed: true} : null; }
+  return null;
+}
+function hitHandle(sx, sy) {
+  const T = editTarget(); if (!T) return null;
+  for (let ri = 0; ri < T.rings.length; ri++) for (let i = 0; i < T.rings[ri].length; i++) { const p = toS(...T.rings[ri][i]); if (Math.hypot(p[0] - sx, p[1] - sy) < 8) return {T, ri, i}; }
+  if (T.fixed) return null;
+  for (let ri = 0; ri < T.rings.length; ri++) { const R = T.rings[ri], n = T.closed ? R.length : R.length - 1; for (let i = 0; i < n; i++) { const a = R[i], b = R[(i + 1) % R.length], m = toS((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); if (Math.hypot(m[0] - sx, m[1] - sy) < 7) return {T, ri, i, mid: true}; } }
+  return null;
+}
+function linkedPts(p, own) { // kõik punktid, mis asuvad täpselt samas kohas
+  const out = new Set([p]), eq = q => q !== p && Math.abs(q[0] - p[0]) < 1e-6 && Math.abs(q[1] - p[1]) < 1e-6;
+  if (own) return out;
+  for (const s of M.shapes) for (const R of [s.pts, ...(s.holes || [])]) for (const q of R) if (eq(q)) out.add(q);
+  for (const l of M.bcLines) for (const q of [l.a, l.b]) if (eq(q)) out.add(q);
+  for (const v of M.vbs) for (const q of v.pts) if (eq(q)) out.add(q);
+  return out;
+}
+function asPoly(p) { for (const s of M.shapes) if (s.type === 'rect' && [s.pts, ...(s.holes || [])].some(R => R.includes(p))) s.type = 'poly'; }
+function delVert() {
+  const T = editTarget(); if (!T || !selVert) return false; const R = T.rings[selVert.ri]; if (!R || !R[selVert.i]) return false;
+  if (T.fixed) { flash('Piirijoonel on alati kaks otspunkti.'); return true; }
+  if (R.length <= (T.closed ? 3 : 2)) { flash(T.closed ? 'Kujundil peab jääma vähemalt 3 nurkpunkti.' : 'Joonel peab jääma vähemalt 2 punkti.'); return true; }
+  commit(); asPoly(R[selVert.i]); R.splice(selVert.i, 1); selVert = null; changed(); return true;
+}
+function nudgeVert(dx, dy) { const T = editTarget(); if (!T || !selVert) return; const p = T.rings[selVert.ri][selVert.i]; if (!p) return; commit(); for (const q of linkedPts(p)) { asPoly(q); q[0] += dx; q[1] += dy; } changed(); }
+function finishVb() { if (vbDraft && vbDraft.length >= 2) { commit(); const v = {id: nid('v'), name: 'Aurutõke', sd: lastVbSd, pts: vbDraft}; M.vbs.push(v); vbDraft = null; sel = {k: 'v', id: v.id}; selVert = null; showTab('sel'); changed(); setTimeout(() => { const i = $('selBox').querySelector('[data-g=vsd]'); if (i && !i.value) i.focus(); }, 50); } }
+let lastVbSd = null;
+function hitProbe(sx, sy) { for (let i = M.probes.length - 1; i >= 0; i--) { const q = toS(M.probes[i].p[0], M.probes[i].p[1]); if (Math.hypot(q[0] - sx, q[1] - sy) < 9) return M.probes[i]; } return null; }
+function probeVal(r, p) { // {T, f, phi, mat} või null
+  if (!r || !r.sample) return null; const q = r.sample(p[0], p[1]); if (!q) return null;
+  const o = {T: q.T, f: r.Ti > r.Te ? (q.T - r.Te) / (r.Ti - r.Te) : null, phi: null, T25: null};
+  const G = r.grid, ix = Math.floor((p[0] - G.minX) / G.h), iy = Math.floor((p[1] - G.minY) / G.h);
+  if (ix >= 0 && iy >= 0 && ix < G.nx && iy < G.ny) { const c = iy * G.nx + ix; if (r.matIdx[c] >= 0) { if (r.moist) o.phi = r.moist.phi[c]; if (r.T25) o.T25 = r.T25[c]; } }
+  return o;
+}
+function probeVals(model, r) { return (model.probes || []).map(p => ({name: p.name, x: p.p[0], y: p.p[1], ...(probeVal(r, p.p) || {})})); }
+function probeSoft() { persist(); renderSel(); if (result) renderRes(); draw(); }
 function delSel() {
   if (!sel) return; commit();
-  if (sel.k === 'd') M.dims = M.dims.filter(d => d.id !== sel.id); else if (sel.k === 's') M.shapes = M.shapes.filter(s => !sel.ids.includes(s.id)); else M.bcLines = M.bcLines.filter(l => l.id !== sel.id);
+  if (sel.k === 'p') { M.probes = M.probes.filter(p => p.id !== sel.id); sel = null; probeSoft(); return; }
+  if (sel.k === 'v') M.vbs = M.vbs.filter(v => v.id !== sel.id); else if (sel.k === 'd') M.dims = M.dims.filter(d => d.id !== sel.id); else if (sel.k === 's') M.shapes = M.shapes.filter(s => !sel.ids.includes(s.id)); else M.bcLines = M.bcLines.filter(l => l.id !== sel.id);
   sel = null; changed();
 }
 
 // ---------- Osutiga sisestus ----------
-let dim = null, drag = null, poly = null, hover = null, ptrs = new Map(), pinch = null;
+let dim = null, drag = null, poly = null, vbDraft = null, hover = null, ptrs = new Map(), pinch = null;
 cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId);
   ptrs.set(e.pointerId, [e.offsetX, e.offsetY]);
@@ -544,6 +597,13 @@ cv.addEventListener('pointerdown', e => {
       const last = poly[poly.length - 1]; if (last[0] !== s[0] || last[1] !== s[1]) poly.push(s);
     }
     draw();
+  } else if (tool === 'pt') {
+    commit(); let n = M.probes.length + 1; while (M.probes.some(p => p.name === 'P' + n)) n++;
+    const p = {id: nid('p'), name: 'P' + n, p: s}; M.probes.push(p); sel = {k: 'p', id: p.id}; showTab('sel'); probeSoft();
+  } else if (tool === 'vb') {
+    if (!vbDraft) vbDraft = [s];
+    else { const last = vbDraft[vbDraft.length - 1], ls = toS(last[0], last[1]); if (vbDraft.length >= 2 && Math.hypot(ls[0] - e.offsetX, ls[1] - e.offsetY) < 10) { finishVb(); return; } if (last[0] !== s[0] || last[1] !== s[1]) vbDraft.push(s); }
+    draw();
   } else if (tool === 'fill') {
     fillAt(w);
   } else if (tool === 'dim') {
@@ -556,7 +616,17 @@ cv.addEventListener('pointerdown', e => {
     }
     draw();
   } else if (tool === 'sel') {
-    const dd = hitDim(w), l = dd ? null : hitLine(w), sh = dd || l ? null : hitShape(w);
+    const hh = hitHandle(e.offsetX, e.offsetY);
+    if (hh) {
+      const R = hh.T.rings[hh.ri];
+      if (hh.mid) { commit(); const a = R[hh.i], b = R[(hh.i + 1) % R.length]; asPoly(a); const np = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; R.splice(hh.i + 1, 0, np); selVert = {ri: hh.ri, i: hh.i + 1}; drag = {k: 'vert', refs: new Set([np]), orig: [...np], moved: true}; }
+      else { selVert = {ri: hh.ri, i: hh.i}; const p = R[hh.i]; drag = {k: 'vert', refs: linkedPts(p, e.altKey), orig: [...p], moved: false}; }
+      renderSel(); draw(); return;
+    }
+    selVert = null;
+    const pp = hitProbe(e.offsetX, e.offsetY);
+    if (pp) { sel = {k: 'p', id: pp.id}; drag = {k: 'probe', pr: pp, orig: [...pp.p], moved: false}; showTab('sel'); renderSel(); draw(); return; }
+    const dd = hitDim(w), l = dd ? null : hitLine(w), vv = dd || l ? null : hitVb(w), sh = dd || l || vv ? null : hitShape(w);
     const cur = sel && sel.k === 's' ? sel.ids : [];
     if (sh) {
       if (e.shiftKey || e.ctrlKey || e.metaKey) selectShapes(cur.includes(sh.id) ? cur.filter(i => i !== sh.id) : [...cur, sh.id]);
@@ -567,6 +637,7 @@ cv.addEventListener('pointerdown', e => {
         drag = {k: 'move', start: w, orig: JSON.stringify(list.map(x => [x.pts, x.holes || null])), list, moved: false, dup};
       }
     } else if (dd) sel = {k: 'd', id: dd.id};
+    else if (vv) sel = {k: 'v', id: vv.id};
     else if (l) sel = {k: 'l', id: l.id};
     else { if (!e.shiftKey) sel = null; drag = {k: 'box', a: w, b: w, add: e.shiftKey}; }
     if (sel) showTab('sel'); renderSel(); draw();
@@ -594,6 +665,16 @@ cv.addEventListener('pointermove', e => {
     }
   }
   if (drag && drag.k === 'box') drag.b = w;
+  if (drag && drag.k === 'probe') {
+    const p = snap(w, e.offsetX, e.offsetY).p;
+    if (!drag.moved && (p[0] !== drag.orig[0] || p[1] !== drag.orig[1])) { commit(); drag.moved = true; }
+    if (drag.moved) { drag.pr.p = p; const v = probeVal(result, p); t = `${drag.pr.name}: x ${fmt(p[0], 1)} · y ${fmt(p[1], 1)} mm${v ? ` · ${fmt(v.T, 2)} °C` : ''}`; }
+  }
+  if (drag && drag.k === 'vert') {
+    const p = e.altKey || !e.shiftKey ? snap(w, e.offsetX, e.offsetY, drag.refs).p : w;
+    if (!drag.moved && (p[0] !== drag.orig[0] || p[1] !== drag.orig[1])) { commit(); drag.moved = true; }
+    if (drag.moved) { for (const q of drag.refs) { asPoly(q); q[0] = p[0]; q[1] = p[1]; } result = null; stale = true; t = `Punkt x ${fmt(p[0], 1)} · y ${fmt(p[1], 1)} mm (Δx ${fmt(p[0] - drag.orig[0], 1)} · Δy ${fmt(p[1] - drag.orig[1], 1)})`; }
+  }
   $('hud').textContent = t; draw();
 });
 function endPtr(e) {
@@ -603,6 +684,8 @@ function endPtr(e) {
   if (d.k === 'rect') { const w = d.b[0] - d.a[0], h = d.b[1] - d.a[1]; if (Math.abs(w) > 0 && Math.abs(h) > 0) { commit(); M.shapes.push({id: nid('s'), type: 'rect', mat: activeMat, pts: rectPts(d.a[0], d.a[1], w, h)}); changed(); } }
   else if (d.k === 'bc') { if (d.a[0] !== d.b[0] || d.a[1] !== d.b[1]) { commit(); M.bcLines.push({id: nid('l'), a: d.a, b: d.b, bc: activeBC}); changed(); } }
   else if (d.k === 'move' && (d.moved || d.dup)) changed();
+  else if (d.k === 'vert' && d.moved) changed();
+  else if (d.k === 'probe' && d.moved) probeSoft();
   else if (d.k === 'box') {
     const x0 = Math.min(d.a[0], d.b[0]), x1 = Math.max(d.a[0], d.b[0]), y0 = Math.min(d.a[1], d.b[1]), y1 = Math.max(d.a[1], d.b[1]);
     if ((x1 - x0) * sc > 4 || (y1 - y0) * sc > 4) {
@@ -615,7 +698,7 @@ function endPtr(e) {
   draw();
 }
 cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
-cv.addEventListener('dblclick', () => { if (tool === 'poly' && poly && poly.length >= 3) closePoly(); if (tool === 'dim') finishDim(); });
+cv.addEventListener('dblclick', () => { if (tool === 'vb') finishVb(); if (tool === 'poly' && poly && poly.length >= 3) closePoly(); if (tool === 'dim') finishDim(); });
 function finishDim() { if (dim && dim.pts.length >= 2 && !dim.placing) { dim.placing = true; showHint('Klõpsa, kuhu mõõtjoon paigutada. Esc tühistab.', 30000); draw(); } }
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('wheel', e => { e.preventDefault(); const f = Math.exp(-e.deltaY * 0.0015); const w = toW(e.offsetX, e.offsetY); sc *= f; ox = e.offsetX - w[0] * sc; oy = e.offsetY + w[1] * sc; draw(); }, {passive: false});
@@ -628,14 +711,15 @@ document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && k === 'p') { e.preventDefault(); openReport(); return; }
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); return; }
-  if (k === 'escape') { if (!poly && !dim && sel) { sel = null; renderSel(); } poly = null; dim = null; drag = null; showHint(esc(HINTS[tool] || ''), 9000); draw(); }
-  else if (k === 'enter') { closePoly(); finishDim(); }
-  else if (k === 'delete' || k === 'backspace') delSel();
+  if (k === 'escape') { if (selVert) { selVert = null; } else if (!poly && !dim && !vbDraft && sel) { sel = null; renderSel(); } poly = null; dim = null; vbDraft = null; drag = null; showHint(esc(HINTS[tool] || ''), 9000); draw(); }
+  else if (k === 'enter') { closePoly(); finishDim(); finishVb(); }
+  else if (k === 'delete' || k === 'backspace') { if (!delVert()) delSel(); }
   else if ((e.ctrlKey || e.metaKey) && k === 'c') copySel();
   else if ((e.ctrlKey || e.metaKey) && k === 'v') pasteClip();
   else if ((e.ctrlKey || e.metaKey) && k === 'd') { e.preventDefault(); dupSel(); }
   else if ((e.ctrlKey || e.metaKey) && k === 'a') { e.preventDefault(); setTool('sel'); selectShapes(M.shapes.map(s => s.id)); showTab('sel'); renderSel(); draw(); }
   else if (k === 'f5') { e.preventDefault(); calc(); }
+  else if (k.startsWith('arrow') && selVert && editTarget()) { e.preventDefault(); const g = snapStep() * (e.shiftKey ? 10 : 1); nudgeVert(k === 'arrowleft' ? -g : k === 'arrowright' ? g : 0, k === 'arrowdown' ? -g : k === 'arrowup' ? g : 0); }
   else if (k.startsWith('arrow') && selShapes().length) { e.preventDefault(); const g = snapStep() * (e.shiftKey ? 10 : 1); moveSel(k === 'arrowleft' ? -g : k === 'arrowright' ? g : 0, k === 'arrowdown' ? -g : k === 'arrowup' ? g : 0); }
   else { const t = TOOLS.find(x => x[2].toLowerCase() === k); if (t && t[0] !== 'del') setTool(t[0]); }
 });
@@ -712,12 +796,23 @@ function draw() {
     const a = toS(l.a[0], l.a[1]), b = toS(l.b[0], l.b[1]);
     ctx.strokeStyle = bcC.get(l.bc) || '#888'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
   }
+  // aurutõkked
+  for (const v of M.vbs) { ctx.strokeStyle = '#c026d3'; ctx.lineWidth = 3; ctx.setLineDash([9, 5]); ctx.beginPath(); v.pts.forEach((p, i) => { const q = toS(p[0], p[1]); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.stroke(); ctx.setLineDash([]); }
   // valik
   if (sel) {
     ctx.strokeStyle = '#00b86b'; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
     if (sel.k === 's') { ctx.lineWidth = 2.5; for (const s of selShapes()) { path(s.pts, s.holes); ctx.stroke(); } }
-    else { const l = M.bcLines.find(x => x.id === sel.id); if (l) { const a = toS(l.a[0], l.a[1]), b = toS(l.b[0], l.b[1]); ctx.lineWidth = 9; ctx.globalAlpha = .5; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.globalAlpha = 1; } }
+    else if (sel.k === 'v') { const v = M.vbs.find(x => x.id === sel.id); if (v) { ctx.lineWidth = 9; ctx.globalAlpha = .45; ctx.beginPath(); v.pts.forEach((p, i) => { const q = toS(p[0], p[1]); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.stroke(); ctx.globalAlpha = 1; } }
+    else if (sel.k === 'l') { const l = M.bcLines.find(x => x.id === sel.id); if (l) { const a = toS(l.a[0], l.a[1]), b = toS(l.b[0], l.b[1]); ctx.lineWidth = 9; ctx.globalAlpha = .5; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.globalAlpha = 1; } }
     ctx.setLineDash([]);
+    const T = tool === 'sel' && editTarget();
+    if (T) {
+      ctx.lineWidth = 1.5;
+      T.rings.forEach((R, ri) => {
+        if (!T.fixed) { const n = T.closed ? R.length : R.length - 1; for (let i = 0; i < n; i++) { const a = R[i], b = R[(i + 1) % R.length], m = toS((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#00b86b'; ctx.beginPath(); ctx.arc(m[0], m[1], 3.5, 0, 7); ctx.fill(); ctx.stroke(); } }
+        R.forEach((p, i) => { const q = toS(p[0], p[1]), on = selVert && selVert.ri === ri && selVert.i === i; ctx.fillStyle = on ? '#00b86b' : '#fff'; ctx.strokeStyle = '#00864e'; ctx.fillRect(q[0] - 4.5, q[1] - 4.5, 9, 9); ctx.strokeRect(q[0] - 4.5, q[1] - 4.5, 9, 9); });
+      });
+    }
   }
   // taustajoonis
   if (M.bg && M.bg.length && $('bgShow').checked) {
@@ -731,6 +826,17 @@ function draw() {
   if (dim) for (const p of dim.pts) { const s = toS(p[0], p[1]); ctx.fillStyle = '#00b86b'; ctx.fillRect(s[0] - 3, s[1] - 3, 6, 6); }
   // Tsi,min
   if (res && result.minAt) { const p = toS(result.minAt[0], result.minAt[1]); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], 6, 0, 7); ctx.fill(); ctx.stroke(); ctx.font = '600 12px Inter,sans-serif'; ctx.fillStyle = ink; ctx.fillText(`θsi,min ${fmt(result.Tsi_min, 1)} °C`, p[0] + 10, p[1] - 8); }
+  // huvipunktid
+  ctx.font = '600 12px Inter,sans-serif';
+  for (const pr of M.probes) {
+    const q = toS(pr.p[0], pr.p[1]), on = sel && sel.k === 'p' && sel.id === pr.id, v = result ? probeVal(result, pr.p) : null;
+    ctx.lineWidth = 2; ctx.strokeStyle = on ? '#00b86b' : '#111'; ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(q[0], q[1], 5, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(q[0] - 9, q[1]); ctx.lineTo(q[0] - 5, q[1]); ctx.moveTo(q[0] + 5, q[1]); ctx.lineTo(q[0] + 9, q[1]); ctx.moveTo(q[0], q[1] - 9); ctx.lineTo(q[0], q[1] - 5); ctx.moveTo(q[0], q[1] + 5); ctx.lineTo(q[0], q[1] + 9); ctx.stroke();
+    const lab = pr.name + (v ? `  ${fmt(v.T, 1)} °C` : '');
+    const tw = ctx.measureText(lab).width; ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.fillRect(q[0] + 9, q[1] - 22, tw + 8, 17);
+    ctx.fillStyle = on ? '#00864e' : '#111'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(lab, q[0] + 13, q[1] - 9);
+  }
   if (drag && drag.k === 'box') {
     const a = toS(drag.a[0], drag.a[1]), b = toS(drag.b[0], drag.b[1]), win = drag.b[0] >= drag.a[0];
     ctx.fillStyle = win ? 'rgba(47,143,216,.08)' : 'rgba(0,184,107,.08)'; ctx.strokeStyle = win ? '#2f8fd8' : '#00b86b'; ctx.lineWidth = 1; ctx.setLineDash(win ? [] : [5, 4]);
@@ -740,8 +846,9 @@ function draw() {
   ctx.strokeStyle = '#00b86b'; ctx.lineWidth = 2; ctx.fillStyle = 'rgba(184,245,208,.45)';
   if (drag && drag.k === 'rect') { path(rectPts(drag.a[0], drag.a[1], drag.b[0] - drag.a[0], drag.b[1] - drag.a[1])); ctx.fill(); ctx.stroke(); }
   if (drag && drag.k === 'bc') { const a = toS(drag.a[0], drag.a[1]), b = toS(drag.b[0], drag.b[1]); ctx.strokeStyle = bcC.get(activeBC) || '#888'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+  if (vbDraft) { ctx.strokeStyle = '#c026d3'; ctx.lineWidth = 3; ctx.setLineDash([9, 5]); ctx.beginPath(); [...vbDraft, hover ? hover.s : vbDraft[vbDraft.length - 1]].forEach((p, i) => { const q = toS(p[0], p[1]); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.stroke(); ctx.setLineDash([]); for (const p of vbDraft) { const q = toS(p[0], p[1]); ctx.fillStyle = '#c026d3'; ctx.fillRect(q[0] - 3, q[1] - 3, 6, 6); } }
   if (poly) { ctx.beginPath(); [...poly, hover ? hover.s : poly[poly.length - 1]].forEach((p, i) => { const s = toS(p[0], p[1]); i ? ctx.lineTo(s[0], s[1]) : ctx.moveTo(s[0], s[1]); }); ctx.stroke(); for (const p of poly) { const s = toS(p[0], p[1]); ctx.fillStyle = '#00b86b'; ctx.fillRect(s[0] - 3, s[1] - 3, 6, 6); } }
-  if (hover && (tool === 'rect' || tool === 'poly' || tool === 'bc' || (tool === 'dim' && !(dim && dim.placing)))) { const s = toS(hover.s[0], hover.s[1]); ctx.strokeStyle = hover.v ? '#00b86b' : ink; ctx.lineWidth = 1.5; ctx.beginPath(); hover.v ? ctx.arc(s[0], s[1], 6, 0, 7) : (ctx.moveTo(s[0] - 6, s[1]), ctx.lineTo(s[0] + 6, s[1]), ctx.moveTo(s[0], s[1] - 6), ctx.lineTo(s[0], s[1] + 6)); ctx.stroke(); }
+  if (hover && (tool === 'rect' || tool === 'poly' || tool === 'bc' || tool === 'vb' || tool === 'pt' || (tool === 'dim' && !(dim && dim.placing)))) { const s = toS(hover.s[0], hover.s[1]); ctx.strokeStyle = hover.v ? '#00b86b' : ink; ctx.lineWidth = 1.5; ctx.beginPath(); hover.v ? ctx.arc(s[0], s[1], 6, 0, 7) : (ctx.moveTo(s[0] - 6, s[1]), ctx.lineTo(s[0] + 6, s[1]), ctx.moveTo(s[0], s[1] - 6), ctx.lineTo(s[0], s[1] + 6)); ctx.stroke(); }
   $('legend').style.display = result ? 'block' : 'none';
 }
 
@@ -789,10 +896,29 @@ function flash(msg) { showHint(`<b style="color:var(--ink)">${esc(msg)}</b>`, 45
 function renderSel() { renderSelInner(); const n = selShapes().length; $('selBar').classList.toggle('on', n > 0); $('selCount').textContent = n === 1 ? '1 kujund' : n + ' kujundit'; }
 function renderSelInner() {
   const box = $('selBox');
-  if (!sel) { box.innerHTML = '<p class="note">Vali tööriistaga „Vali“ kujund või piirijoon.</p>'; return; }
+  if (!sel) { box.innerHTML = '<p class="note">Vali tööriistaga „Vali“ kujund, piirijoon või aurutõke.</p>'; return; }
   if (sel.k === 'd') {
     const d = M.dims.find(x => x.id === sel.id); if (!d) { sel = null; return renderSel(); }
     box.innerHTML = `<h3>Mõõtkett</h3><div class="grid2"><label>Suund<select data-g="ddir"><option value="h" ${d.dir === 'h' ? 'selected' : ''}>Rõhtne</option><option value="v" ${d.dir === 'v' ? 'selected' : ''}>Püstine</option></select></label><label>Mõõtjoone asukoht (${d.dir === 'h' ? 'y' : 'x'}), mm<input type="number" step="any" data-g="doff" value="${+d.off.toFixed(2)}"></label></div><label class="lab" style="display:block;margin-top:8px">Mõõdetavad punktid (x, y mm; üks reale)<textarea data-g="dpts" rows="5" style="width:100%">${d.pts.map(p => p.join(', ')).join('\n')}</textarea></label><div class="flex" style="margin-top:10px"><button data-a="del">Kustuta</button></div>`;
+    return;
+  }
+  if (sel.k === 'p') {
+    const pr = M.probes.find(x => x.id === sel.id); if (!pr) { sel = null; return renderSel(); }
+    const v = probeVal(result, pr.p);
+    box.innerHTML = `<h3>Huvipunkt</h3><div class="grid3"><label>Nimi<input data-g="pname" value="${esc(pr.name)}"></label><label>x, mm<input type="number" step="any" data-g="px" value="${pr.p[0]}"></label><label>y, mm<input type="number" step="any" data-g="py" value="${pr.p[1]}"></label></div>
+      ${result ? (v ? `<div class="big" style="margin-top:10px"><div class="hl"><span class="lab">Temperatuur θ, °C</span><b>${fmt(v.T, 2)}</b></div><div><span class="lab">Temperatuuritegur f</span><b>${fmt(v.f, 3)}</b></div>${v.T25 != null ? `<div><span class="lab">θ (R<sub>si</sub> 0,25), °C</span><b>${fmt(v.T25, 2)}</b></div>` : ''}${v.phi != null ? `<div><span class="lab">Suhteline niiskus φ, %</span><b>${v.phi >= 1 ? '> 100' : fmt(v.phi * 100, 0)}</b></div>` : ''}</div>` : '<p class="note err">Punkt ei asu materjali sees.</p>') : '<p class="note">Väärtused ilmuvad pärast arvutust (F5).</p>'}
+      <p class="note">f = (θ − θe) / (θi − θe). Punktid ja nende väärtused lisatakse aruandesse. Punkti liigutamine ei nõua uut arvutust.</p>
+      <div class="flex" style="margin-top:10px"><button data-a="del">Kustuta punkt</button></div>`;
+    return;
+  }
+  if (sel.k === 'v') {
+    const v = M.vbs.find(x => x.id === sel.id); if (!v) { sel = null; return renderSel(); }
+    let len = 0; for (let i = 0; i + 1 < v.pts.length; i++) len += Math.hypot(v.pts[i + 1][0] - v.pts[i][0], v.pts[i + 1][1] - v.pts[i][1]);
+    box.innerHTML = `<h3>Aurutõke (joon)</h3><div class="grid2"><label>Nimetus<input data-g="vname" value="${esc(v.name || '')}"></label><label>sd, m<input type="number" step="any" min="0" data-g="vsd" value="${v.sd ?? ''}" placeholder="sisesta"></label></div>
+      ${v.sd == null ? '<p class="note err">sd väärtus puudub – ilma selleta niiskusarvutust ei tehta.</p>' : ''}
+      <label class="lab" style="display:block;margin-top:8px">Punktid (x, y mm; üks reale)<textarea data-g="vpts" rows="5" style="width:100%">${v.pts.map(p => p.join(', ')).join('\n')}</textarea></label>
+      <p class="note">Pikkus ${fmt(len, 0)} mm. Kile on soojuslikult arvestamata (paksus ≈ 0), niiskusarvutuses on tal veeauru difusioonitakistus sd. Joonena aurutõke arvestatakse kolmnurkvõrgu (FEM) meetodiga. Punkte saab joonisel lohistada, serva keskelt lisada ja Delete-klahviga kustutada.</p>
+      <div class="flex" style="margin-top:10px"><button data-a="del">Kustuta aurutõke</button></div>`;
     return;
   }
   if (sel.k === 's') {
@@ -823,6 +949,18 @@ function renderSelInner() {
 }
 $('selBox').addEventListener('change', e => {
   const g = e.target.dataset.g; if (!g || !sel) return; commit();
+  if (sel.k === 'p') {
+    const pr = M.probes.find(x => x.id === sel.id); const v = parseFloat(e.target.value);
+    if (g === 'pname') pr.name = e.target.value; else if (g === 'px' && Number.isFinite(v)) pr.p = [v, pr.p[1]]; else if (g === 'py' && Number.isFinite(v)) pr.p = [pr.p[0], v];
+    probeSoft(); return;
+  }
+  if (sel.k === 'v') {
+    const v = M.vbs.find(x => x.id === sel.id);
+    if (g === 'vname') v.name = e.target.value;
+    else if (g === 'vsd') { const t = e.target.value.trim(); v.sd = t === '' ? null : Math.max(0, parseFloat(t)); if (v.sd != null && !Number.isFinite(v.sd)) v.sd = null; if (v.sd != null) lastVbSd = v.sd; }
+    else { const pts = e.target.value.split('\n').map(r => r.split(/[,;\s]+/).filter(Boolean).map(Number)).filter(p => p.length === 2 && p.every(Number.isFinite)); if (pts.length >= 2) v.pts = pts; }
+    selVert = null; changed(); return;
+  }
   if (sel.k === 'd') {
     const d = M.dims.find(x => x.id === sel.id);
     if (g === 'ddir') d.dir = e.target.value; else if (g === 'doff') d.off = parseFloat(e.target.value) || 0;
@@ -842,7 +980,7 @@ $('selBox').addEventListener('change', e => {
 });
 $('selBox').addEventListener('click', e => {
   const a = e.target.dataset.a; if (!a || !sel) return;
-  if (sel.k === 'd') { if (a === 'del') delSel(); return; }
+  if (sel.k === 'd' || sel.k === 'v' || sel.k === 'p') { if (a === 'del') delSel(); return; }
   if (a === 'del') return delSel();
   if (a === 'dup') return dupSel();
   if (a === 'front' || a === 'back') return orderSel(a === 'front');
@@ -871,6 +1009,14 @@ function partOf(model, key) {
 }
 function vbMinOf(model, r) {
   const id = model.form.vb; if (!id || !r) return null;
+  if (id.startsWith('mem:')) {
+    const v = (model.vbs || []).find(x => 'mem:' + x.id === id); if (!v) return null;
+    const T = r.T25 || r.T, G = r.grid; let mn = Infinity;
+    for (let i = 0; i + 1 < v.pts.length; i++) { const a = v.pts[i], b = v.pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / (G.h / 2)));
+      for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, y = a[1] + (b[1] - a[1]) * k / n, ix = Math.floor((x - G.minX) / G.h), iy = Math.floor((y - G.minY) / G.h);
+        for (const [dx, dy] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) { const cx = ix + dx, cy = iy + dy; if (cx < 0 || cy < 0 || cx >= G.nx || cy >= G.ny) continue; const c = cy * G.nx + cx; if (r.matIdx[c] >= 0 && T[c] < mn) mn = T[c]; } } }
+    return Number.isFinite(mn) ? mn : null;
+  }
   const k = model.materials.findIndex(m => m.id === id); if (k < 0) return null;
   const mm = r.matMin25 || r.matMin; if (mm) { const v = mm.get(k); return Number.isFinite(v) ? v : null; }
   const T = r.T25 || r.T; let mn = Infinity;
@@ -890,7 +1036,7 @@ function renderEstForm() {
   const f = M.form, ef = k => $('estForm').querySelector(`[data-ef=${k}]`);
   ef('measure').value = f.measure; ef('Amode').value = f.A.mode; ef('Pmode').value = f.P.mode; ef('limit').value = String(f.limit); ef('comments').value = f.comments || '';
   const used = new Set(M.shapes.map(s => s.mat)), mats = M.materials.filter(m => used.has(m.id));
-  ef('vb').innerHTML = '<option value="">— puudub —</option>' + mats.map(m => `<option value="${esc(m.id)}" ${m.id === f.vb ? 'selected' : ''}>${esc(m.name)}</option>`).join('');
+  ef('vb').innerHTML = '<option value="">— puudub —</option>' + M.vbs.map(v => `<option value="mem:${esc(v.id)}" ${'mem:' + v.id === f.vb ? 'selected' : ''}>Aurutõke (joon): ${esc(v.name || '')}</option>`).join('') + mats.map(m => `<option value="${esc(m.id)}" ${m.id === f.vb ? 'selected' : ''}>${esc(m.name)}</option>`).join('');
   $('efThick').innerHTML = mats.length ? mats.map(m => `<label>${esc(m.name)}<input type="number" step="any" min="0" data-th="${esc(m.id)}" value="${f.thick[m.id] ?? ''}"></label>`).join('') : '<span class="note">Joonisel pole materjale.</span>';
   renderEstExtra();
 }
@@ -979,7 +1125,7 @@ function iso(r, F, levels) {
 const calcOpts = () => ({method: $('method').value, quality: $('quality').value, h: parseFloat($('meshH').value) || undefined, frsi: $('frsiAuto').checked, moist: $('moistOn').checked});
 // FEM-lahendus kuvamise jaoks rasterdatud kujul (sama kuju mis ruutvõrgu tulemusel); täpsed arvud tulevad FEM-ist
 function femSolve(model, o, mesh) {
-  const f = FEM.solveFEM(model, mesh ? {mesh} : {quality: o.quality});
+  const f = FEM.solveFEM(model, mesh ? {mesh, membranes: o.vapour ? (model.vbs || []) : null} : {quality: o.quality});
   const ras = FEM.rasterize(f, model, [f.T]);
   const G = ras.grid;
   const matMin = new Map(); for (let t = 0; t < f.tmat.length; t++) { if (!f.active[t]) continue; const m = f.tmat[t]; for (let e = 0; e < 3; e++) { const v = f.T[f.t3[3 * t + e]]; if (!(matMin.get(m) <= v)) matMin.set(m, v); } }
@@ -1005,12 +1151,14 @@ function compute(model, o) {
   if (o.moist && Number.isFinite(r.Ti) && r.Ti > r.Te) {
     const used = new Set(model.shapes.map(s => s.mat));
     const missing = model.materials.filter(m => used.has(m.id) && !(+m.mu > 0)).map(m => m.name);
+    for (const v of (model.vbs || [])) if (!(+v.sd >= 0) || v.sd === null) missing.push(`${v.name || 'Aurutõke'} (sd)`);
     if (missing.length) r.moistMissing = missing;
     else {
       const Mv = JSON.parse(JSON.stringify(model));
       for (const m of Mv.materials) m.lambda = 1 / Math.max(+m.mu || 1, 1e-6);
       for (const b of Mv.bcs) { b.T = (Math.min(100, Math.max(0, b.RH ?? 80)) / 100) * psat(b.T); b.Rs = 0; }
-      const rv = solveAny(Mv, o, r);
+      if (o.method === 'fvm' && (model.vbs || []).length) r.vbWarn = true;
+      const rv = solveAny(Mv, {...o, vapour: true}, r);
       const N = r.T.length, phi = new Float32Array(N);
       let maxPhi = 0, cond = 0, mould = 0, maxAt = null; const G = r.grid;
       for (let c = 0; c < N; c++) { if (r.matIdx[c] < 0) continue; const f = rv.T[c] / psat(r.T[c]); phi[c] = f; if (f > maxPhi) { maxPhi = f; maxAt = c; } if (f >= 1) cond++; if (f >= 0.8) mould++; }
@@ -1062,8 +1210,9 @@ function renderRes() {
     </div>
     <p class="note">f<sub>Rsi</sub> ${frOK ? '≥' : '<'} 0,75 ${frOK ? '— vastab Eestis levinud nõudele (f<sub>Rsi</sub> ≥ 0,75).' : '— ei vasta levinud nõudele f<sub>Rsi</sub> ≥ 0,75.'}${r.moist ? ' Hallituse riski just sisestatud sise- ja välistingimustel näitab jaotis „Niiskus“.' : ''} L<sub>2D</sub> ja soojusvoog on arvutatud piirtingimuste tabelis olevate R<sub>s</sub> väärtustega.</p>
     <p class="note">Kui joonisel on ühtlane tarind ilma soojussillata (nt ainult seinalõige), on selle U = L<sub>2D</sub> / sisepinna pikkus = <b>${fmt(r.L2D / (r.perBC.filter(b => b.T === r.Ti).reduce((s, b) => s + b.len, 0)), 3)} W/(m²·K)</b>. Nii saad ψ jaoks vajalikud U-väärtused arvutada samas programmis.</p>
-    ${r.moistMissing ? `<p class="note err">Niiskusarvutust ei tehtud: μ puudub – ${esc(r.moistMissing.join(', '))}. Programm ei tuleta μ väärtust, sisesta see materjalide tabelis.</p>` : ''}
+    ${r.moistMissing ? `<p class="note err">Niiskusarvutust ei tehtud, andmed puuduvad: ${esc(r.moistMissing.join(', '))}. Programm ei tuleta puuduvaid väärtusi – sisesta μ materjalide tabelis ja aurutõkke sd paneelil „Kujund“.</p>` : ''}${r.vbWarn ? '<p class="note err">Ruutvõrgu meetod ei arvesta joonena joonistatud aurutõket. Vali sätetes „Kolmnurkvõrk (FEM)“.</p>' : ''}
     ${r.moist ? moistHTML(r) : ''}
+    ${M.probes.length ? `<h3>Huvipunktid</h3><div class="card" style="padding:6px"><table><thead><tr><th>Punkt</th><th>x; y, mm</th><th>θ, °C</th><th>f</th>${r.T25 ? '<th>θ (R<sub>si</sub> 0,25)</th>' : ''}${r.moist ? '<th>φ, %</th>' : ''}</tr></thead><tbody>${probeVals(M, r).map(v => `<tr><td>${esc(v.name)}</td><td>${fmt(v.x, 0)}; ${fmt(v.y, 0)}</td><td>${v.T != null ? fmt(v.T, 2) : '–'}</td><td>${v.f != null ? fmt(v.f, 3) : '–'}</td>${r.T25 ? `<td>${v.T25 != null ? fmt(v.T25, 2) : '–'}</td>` : ''}${r.moist ? `<td>${v.phi != null ? (v.phi >= 1 ? '> 100' : fmt(v.phi * 100, 0)) : '–'}</td>` : ''}</tr>`).join('')}</tbody></table></div>` : ''}
     <h3>Piirtingimuste kaupa</h3>
     <div class="card" style="padding:6px"><table><thead><tr><th>Piir</th><th>T, °C</th><th>Pikkus, m</th><th>Q sisse, W/m</th><th>θ<sub>s,min</sub></th></tr></thead><tbody>${rows}</tbody></table></div>
     ${r.droppedArea ? `<p class="note err">Märkus: ${fmt(r.droppedArea / 100, 0)} cm² materjali on teistest osadest eraldi ega puutu ühtegi piirtingimust, seega jäeti see arvutusest välja.</p>` : ''}
@@ -1337,7 +1486,7 @@ $('rpGo').onclick = async () => {
         msg(`Arvutan: ${d.name}…`); await tick();
         try { r = compute(d.model, calcOpts()); results.set(d.id, r); } catch (e) { r = null; msg(`${d.name}: ${e.message}`); await tick(); }
       }
-      out.push({d, name: d.name, model: d.model, result: r, fieldT: r ? fieldImage(r, d.model, 'T') : null, fieldPhi: r && r.moist ? fieldImage(r, d.model, 'phi') : null});
+      out.push({d, name: d.name, model: d.model, result: r, fieldT: r ? fieldImage(r, d.model, 'T') : null, fieldPhi: r && r.moist ? fieldImage(r, d.model, 'phi') : null, probes: probeVals(d.model, r)});
     }
     // osamudelid (avatäide, pinnas) – arvuta vajadusel
     for (const o of out) for (const k of ['A', 'P']) {
@@ -1347,7 +1496,7 @@ $('rpGo').onclick = async () => {
       try { results.set(dd.id, compute(dd.model, calcOpts())); } catch (e) {}
     }
     for (const o of out) {
-      const A = partOf(o.model, 'A'), Pp = partOf(o.model, 'P'), f = o.model.form, vb = o.model.materials.find(m => m.id === f.vb);
+      const A = partOf(o.model, 'A'), Pp = partOf(o.model, 'P'), f = o.model.form, vb = o.model.materials.find(m => m.id === f.vb) || (o.model.vbs || []).find(v => 'mem:' + v.id === f.vb);
       o.form = {measure: f.measure, L2DA: A.L2D, L2DP: Pp.L2D, PhiA: A.Phi, PhiP: Pp.Phi, srcA: A.src, srcP: Pp.src, limit: f.limit, comments: f.comments, thick: f.thick, vbName: vb ? vb.name : '', vbMin: vbMinOf(o.model, o.result)};
     }
     if (results.has(P.active) && !result) { result = results.get(P.active); buildResImg(result); renderRes(); draw(); }

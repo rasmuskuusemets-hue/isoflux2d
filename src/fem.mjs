@@ -61,6 +61,7 @@ function buildMesh(model, o) {
   const segs = [];
   for (const s of shapes) for (const ring of [s.pts, ...(s.holes || [])]) for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length]; if (a[0] !== b[0] || a[1] !== b[1]) segs.push([a[0], a[1], b[0], b[1]]); }
   for (const l of model.bcLines) if (l.a[0] !== l.b[0] || l.a[1] !== l.b[1]) segs.push([l.a[0], l.a[1], l.b[0], l.b[1]]);
+  for (const v of (model.vbs || [])) for (let i = 0; i + 1 < (v.pts || []).length; i++) { const a = v.pts[i], b = v.pts[i + 1]; if (a[0] !== b[0] || a[1] !== b[1]) segs.push([a[0], a[1], b[0], b[1]]); }
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const s of segs) { x0 = Math.min(x0, s[0], s[2]); x1 = Math.max(x1, s[0], s[2]); y0 = Math.min(y0, s[1], s[3]); y1 = Math.max(y1, s[1], s[3]); }
   const D = Math.hypot(x1 - x0, y1 - y0) || 1;
@@ -188,9 +189,46 @@ function solveOn(mesh, model, opt = {}) {
   // kasutatud sõlmed
   const used = new Int32Array(P.length).fill(-1); let nN = 0;
   for (let i = 0; i < tri.length; i++) if (used[tri[i]] < 0) used[tri[i]] = nN++;
-  const X = new Float64Array(nN), Y = new Float64Array(nN);
+  let X = new Float64Array(nN), Y = new Float64Array(nN);
   for (let i = 0; i < P.length; i++) if (used[i] >= 0) { X[used[i]] = P[i][0]; Y[used[i]] = P[i][1]; }
   const t3 = new Int32Array(tri.length); for (let i = 0; i < tri.length; i++) t3[i] = used[tri[i]];
+  // ---- õhuke kiht (aurutõke) joonena: sõlmed joonel dubleeritakse, pooled seotakse juhtivusega 1/sd ----
+  const ifaces = [];
+  const mem = (opt.membranes || []).filter(v => v.pts && v.pts.length >= 2 && +v.sd > 0);
+  if (mem.length) {
+    const n0 = nN, key0 = (a, b) => a < b ? a * n0 + b : b * n0 + a, e2t = new Map();
+    for (let t = 0; t < nT; t++) for (let e = 0; e < 3; e++) { const k = key0(t3[3 * t + e], t3[3 * t + (e + 1) % 3]); const l = e2t.get(k); if (l) l.push(t); else e2t.set(k, [t]); }
+    const tolM = Math.max(mesh.tol * 20, 2e-4 * mesh.D);
+    const segOn = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy; if (!L2) return false; const t = ((x - a[0]) * dx + (y - a[1]) * dy) / L2; if (t < -1e-6 || t > 1 + 1e-6) return false; return Math.hypot(a[0] + t * dx - x, a[1] + t * dy - y) <= tolM; };
+    const memE = [], memKey = new Set(), bnd = new Set();
+    for (const [k, ts] of e2t) {
+      const a = Math.floor(k / n0), b = k % n0;
+      if (ts.length === 1) { bnd.add(a); bnd.add(b); continue; }
+      found: for (const v of mem) for (let i = 0; i + 1 < v.pts.length; i++) {
+        const p = v.pts[i], q = v.pts[i + 1];
+        if (segOn(X[a], Y[a], p, q) && segOn(X[b], Y[b], p, q)) { memE.push({a, b, sd: +v.sd, ts}); memKey.add(k); break found; }
+      }
+    }
+    const deg = new Map(); for (const e of memE) { deg.set(e.a, (deg.get(e.a) || 0) + 1); deg.set(e.b, (deg.get(e.b) || 0) + 1); }
+    const split = [...deg.keys()].filter(n => deg.get(n) >= 2 || bnd.has(n));
+    const nodeTris = new Map(split.map(n => [n, []]));
+    for (let t = 0; t < nT; t++) for (let e = 0; e < 3; e++) { const l = nodeTris.get(t3[3 * t + e]); if (l) l.push(t); }
+    const orig = t3.slice(), xs = Array.from(X), ys = Array.from(Y);
+    for (const n of split) {
+      const ts = nodeTris.get(n), par = new Map(ts.map(t => [t, t]));
+      const f = t => { while (par.get(t) !== t) t = par.get(t); return t; };
+      for (const t of ts) for (let e = 0; e < 3; e++) { const m = orig[3 * t + e]; if (m === n || memKey.has(key0(n, m))) continue; for (const u of e2t.get(key0(n, m))) if (u !== t && par.has(u)) par.set(f(u), f(t)); }
+      const groups = new Map(); for (const t of ts) { const g = f(t); (groups.get(g) || groups.set(g, []).get(g)).push(t); }
+      let first = true;
+      for (const g of groups.values()) { if (first) { first = false; continue; } const id = xs.length; xs.push(X[n]); ys.push(Y[n]); for (const t of g) for (let e = 0; e < 3; e++) if (orig[3 * t + e] === n) t3[3 * t + e] = id; }
+    }
+    const cur = (t, n) => { for (let e = 0; e < 3; e++) if (orig[3 * t + e] === n) return t3[3 * t + e]; return n; };
+    for (const e of memE) {
+      const [t1, t2] = e.ts, L = Math.hypot(X[e.b] - X[e.a], Y[e.b] - Y[e.a]) / 1000;
+      ifaces.push([cur(t1, e.a), cur(t1, e.b), cur(t2, e.a), cur(t2, e.b), L / e.sd / 6]);
+    }
+    if (xs.length > nN) { nN = xs.length; X = Float64Array.from(xs); Y = Float64Array.from(ys); }
+  }
   // servad: piiriservad (üks kolmnurk)
   const edgeMap = new Map();
   for (let t = 0; t < nT; t++) for (let e = 0; e < 3; e++) {
@@ -220,6 +258,7 @@ function solveOn(mesh, model, opt = {}) {
   const parent = new Int32Array(nN).map((_, i) => i);
   const fnd = i => { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
   for (let t = 0; t < nT; t++) { const a = fnd(t3[3 * t]), b = fnd(t3[3 * t + 1]), c = fnd(t3[3 * t + 2]); parent[b] = a; parent[fnd(c)] = a; }
+  for (const q of ifaces) { parent[fnd(q[2])] = fnd(q[0]); parent[fnd(q[3])] = fnd(q[1]); }
   const hasBC = new Set(bEdges.map(e => fnd(e[0])));
   const active = new Uint8Array(nT); let droppedArea = 0;
   for (let t = 0; t < nT; t++) {
@@ -250,6 +289,10 @@ function solveOn(mesh, model, opt = {}) {
     const h = 1 / bc.Rs;
     add(a, a, h * L / 3); add(b, b, h * L / 3); add(a, b, h * L / 6); add(b, a, h * L / 6);
     rhs[a] += h * bc.T * L / 2; rhs[b] += h * bc.T * L / 2;
+  }
+  for (const [a1, b1, a2, b2, c] of ifaces) {
+    const A = [a1, b1], B = [a2, b2], w = [[2, 1], [1, 2]];
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const v = c * w[i][j]; add(A[i], A[j], v); add(B[i], B[j], v); add(A[i], B[j], -v); add(B[i], A[j], -v); }
   }
   const rowPtr = new Int32Array(nN + 1); for (let i = 0; i < nN; i++) rowPtr[i + 1] = rowPtr[i] + rows[i].size;
   const col = new Int32Array(rowPtr[nN]), val = new Float64Array(rowPtr[nN]);
