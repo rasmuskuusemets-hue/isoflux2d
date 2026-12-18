@@ -1,9 +1,11 @@
 # Ehitab paigaldusfailid (Windows, macOS, Linux) ja avaldab GitHubi väljalaske koos
-# automaatuuenduse failiga latest.json. Käivitub, kui lükkad üles sildi kujul v1.2.3.
+# automaatuuenduse failiga latest.json. Käivitub, kui kood lükatakse harusse `release`
+# (või sildiga v1.2.3, või käsitsi Actions lehelt). Silt v<versioon> luuakse ise.
 name: Väljalase
 
 on:
   push:
+    branches: [release]
     tags: ['v*']
   workflow_dispatch:
 
