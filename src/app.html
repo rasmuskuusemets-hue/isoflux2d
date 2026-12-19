@@ -72,7 +72,7 @@ input[type=checkbox],input[type=radio]{accent-color:#111312;min-height:0}
   </div>
   <div class="tb">
     <div class="grp"><button id="bFile" title="Fail: uus, ava, salvesta (Ctrl+O, Ctrl+S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg><span>Fail</span></button><button id="bDxf" title="Impordi DXF-joonis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>DXF</span></button><button id="bRep" title="Ekspordi aruanne (PDF)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>Aruanne</span></button></div>
-    <div class="grp"><button id="bUndo" title="Võta tagasi (Ctrl+Z)" aria-label="Võta tagasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="bRedo" title="Tee uuesti (Ctrl+Y)" aria-label="Tee uuesti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button><button id="bFit" title="Sobita vaatesse" aria-label="Sobita vaatesse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg></button></div>
+    <div class="grp"><button id="bUndo" title="Võta tagasi (Ctrl+Z)" aria-label="Võta tagasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="bRedo" title="Tee uuesti (Ctrl+Y)" aria-label="Tee uuesti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button><button id="bFit" title="Sobita vaatesse" aria-label="Sobita vaatesse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg></button><button id="bAbout" title="Programmist ja kasutustingimused" aria-label="Programmist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg></button></div>
     <input type="file" id="dxfIn" accept=".dxf" hidden>
   </div>
   <button id="bCalc" class="calc" title="Arvuta (F5)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/></svg>Arvuta</button>
@@ -157,6 +157,7 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);colo
 dialog::backdrop{background:rgb(10 12 11/.35);backdrop-filter:blur(2px)}
 dialog h3{font-size:18px}
 #startDlg{max-width:620px}
+#aboutDlg{max-width:680px}.about{max-height:min(62vh,560px);overflow:auto;font-size:13.5px;line-height:1.5;padding-right:4px}.about p{margin:0 0 10px}.about h4{margin:14px 0 6px;font-size:14px}.about ol{margin:0 0 8px;padding-left:20px}.about li{margin:0 0 7px}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:1000;background:#0b3d27;color:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px rgb(0 0 0/.25);font-size:14px;max-width:min(560px,calc(100% - 32px));transition:opacity .2s,transform .2s}
 #toast.on{opacity:1;transform:translate(-50%,0)}#toast.err{background:#8b1e1e}#toast small{display:block;opacity:.8;margin-top:2px;word-break:break-all}
 .st-head{display:flex;gap:14px;align-items:center;margin-bottom:16px}.st-logo{width:52px;height:52px;flex:none}
@@ -300,11 +301,32 @@ dialog textarea{width:100%;height:200px;font:12px/1.4 ui-monospace,monospace}
   <p class="note">Viirutus on joonise tingmärk – arvutust see ei mõjuta. Näha on joonisel (kui tulemuse kuva on väljas) ja aruande joonisel ning tingmärkides.</p>
   <div id="hatchGrid"></div>
 </dialog>
+<dialog id="aboutDlg">
+  <div class="st-head"><svg class="st-logo" viewBox="0 0 1024 1024"><use href="#ifxLogo"/></svg><div><h3>IsoFlux2D</h3><p class="note" id="abVer" style="margin:0"></p></div></div>
+  <div class="about">
+    <p>IsoFlux2D on programm ehitusdetailide kahemõõtmeliseks statsionaarseks soojusjuhtivuse ja veeauru difusiooni arvutuseks. Sellega saab hinnata külmasildu (L<sub>2D</sub>, ψ, f<sub>Rsi</sub>), pinnatemperatuure ning hallitus- ja kondensatsiooniriski. Arvutus järgib standardite EN ISO 10211, EN ISO 6946 ja EN ISO 13788 põhimõtteid.</p>
+    <p><b>Autoriõigus © 2026 KRO BILDCONSULT OÜ.</b> Programmi, selle lähtekoodi, kujunduse, logo ja dokumentatsiooni autoriõigused kuuluvad KRO BILDCONSULT OÜ-le. Programmi võib kasutada, kopeerida ja levitada MIT litsentsi tingimustel; kõik koopiad peavad sisaldama käesolevat autoriõiguse märget ja litsentsi teksti.</p>
+    <h4>Vastutuse piiramine</h4>
+    <ol>
+      <li><b>Abivahend, mitte ekspertiis.</b> Programm on insenertehniline abivahend. Selle tulemused ei asenda pädeva spetsialisti hinnangut ega ole iseenesest ehitusprojekti, ekspertiisi ega nõuetele vastavuse tõendamise dokument.</li>
+      <li><b>Tulemused on ligikaudsed.</b> Arvutus põhineb numbrilisel mudelil (lõplike elementide meetod) ja lihtsustustel: statsionaarne olek, kahemõõtmeline geomeetria, ühtlased materjaliomadused, kontaktitakistuste, õhulekete, konvektsiooni, kiirguse ja niiskuse akumulatsiooni arvestamata jätmine ning Glaseri tüüpi difusioonimudel. Seetõttu ei pruugi tulemused olla 100% täpsed ning võivad erineda tegelikkusest, mõõtmistest ja teiste programmide tulemustest.</li>
+      <li><b>„Nagu on“.</b> Programm antakse kasutamiseks sellisena, nagu see on, ilma mis tahes otsese või kaudse garantiita, sealhulgas garantiita tulemuste õigsuse, täpsuse, täielikkuse, konkreetseks otstarbeks sobivuse ja katkestusteta või vigadeta toimimise kohta.</li>
+      <li><b>Kasutaja vastutus.</b> Kasutaja vastutab ainuisikuliselt sisestatud andmete (geomeetria, materjaliomadused, piirtingimused) õigsuse ning tulemuste kontrollimise, tõlgendamise ja kasutamise eest. Tulemustel põhinevad projekteerimis- ja ehitusotsused peab üle vaatama ning nende eest vastutama vastava pädevusega spetsialist.</li>
+      <li><b>Materjaliandmed.</b> Materjalide raamatukogu väärtused on informatiivsed. Need pärinevad standarditest või tootjate avalikest dokumentidest, võivad sisaldada vigu, olla aegunud või muutuda. Enne kasutamist tuleb väärtusi kontrollida toote kehtiva tootelehe või toimivusdeklaratsiooni järgi.</li>
+      <li><b>Vastutuse välistamine.</b> Kohaldatava õigusega lubatud ulatuses ei vastuta KRO BILDCONSULT OÜ, selle juhatuse liikmed, töötajad ega programmi autorid mis tahes otsese ega kaudse kahju eest – sealhulgas saamata jäänud tulu, andmete kadumise, ehitusvigade, lisakulude, viivituste ega kolmandate isikute nõuete eest –, mis tuleneb programmi kasutamisest, kasutamise võimatusest, programmi vigadest või selle abil saadud tulemustest, sõltumata nõude õiguslikust alusest. Vastutust ei piirata ulatuses, milles seda ei ole seaduse järgi lubatud piirata (nt tahtlus).</li>
+      <li><b>Nõustumine.</b> Programmi kasutades kinnitab kasutaja, et on käesolevate tingimustega tutvunud ja nõustub nendega. Kui kasutaja tingimustega ei nõustu, ei tohi ta programmi kasutada.</li>
+    </ol>
+    <h4>Kolmandate osapoolte komponendid</h4>
+    <p class="note">jsPDF (MIT), Delaunator (ISC), Constrainautor (ISC), Inter kirjatüüp (SIL Open Font License 1.1), Tauri (MIT / Apache-2.0). Nende komponentide autoriõigused kuuluvad nende autoritele.</p>
+  </div>
+  <div class="flex" style="margin-top:14px;justify-content:flex-end"><button id="abClose" class="pri">Sulge</button></div>
+</dialog>
 <dialog id="startDlg">
   <div class="st-head"><svg class="st-logo" viewBox="0 0 1024 1024"><use href="#ifxLogo"/></svg><div><h3>IsoFlux2D</h3><p class="note" id="stVer" style="margin:0"></p></div></div>
   <div class="st-btns"><button id="stNew" class="pri">+ Uus töö</button><button id="stOpen">Ava fail…</button><button id="stEx">Näidisdetail</button></div>
   <h4 class="st-h">Viimased projektid</h4>
   <div id="stList"></div>
+  <p class="note" style="margin-top:14px">Programmi kasutades nõustud <a href="#" id="stTerms">kasutustingimuste ja vastutuse piiramisega</a>. © 2026 KRO BILDCONSULT OÜ</p>
 </dialog>
 <dialog id="newDlg">
   <h3 id="newTitle" style="margin-bottom:10px">Uus töö</h3>
@@ -486,6 +508,9 @@ $('stList').addEventListener('click', e => {
   const it = e.target.closest('.st-item'); if (it) { stDel = null; openRecent(it.dataset.u); }
 });
 $('stList').addEventListener('keydown', e => { if (e.key === 'Enter') { const it = e.target.closest('.st-item'); if (it) openRecent(it.dataset.u); } });
+$('bAbout').onclick = () => { $('abVer').textContent = 'Versioon ' + APP_VERSION; $('aboutDlg').showModal(); };
+$('abClose').onclick = () => $('aboutDlg').close();
+$('stTerms').onclick = e => { e.preventDefault(); $('bAbout').onclick(); };
 $('stNew').onclick = () => { $('startDlg').close(); openNew('new', true); };
 $('stOpen').onclick = async () => { const ok = await openProject(); if (ok) $('startDlg').close(); };
 $('stEx').onclick = () => { const p = makeProject('single', {}, exampleModel(), 'Näidisdetail'); p._ex = true; setProject(p); projPath = null; projName = 'naidisdetail.ifx'; setTitle(); $('startDlg').close(); };

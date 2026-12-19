@@ -30,6 +30,8 @@
     "targets": "all",
     "createUpdaterArtifacts": true,
     "category": "Productivity",
+    "copyright": "© 2026 KRO BILDCONSULT OÜ",
+    "publisher": "KRO BILDCONSULT OÜ",
     "shortDescription": "Soojussildade ja niiskuse 2D-arvutus",
     "longDescription": "Tasuta programm ehitusdetailide kahemõõtmeliseks soojusjuhtivuse ja veeauru difusiooni arvutuseks: L2D, psi, U, fRsi, kastepunkt.",
     "icon": [

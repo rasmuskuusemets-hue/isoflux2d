@@ -368,7 +368,8 @@ export function build(opt) {
       ['Arvutusest välja jäetud eraldi osad', r && r.droppedArea ? `${num(r.droppedArea / 100, 0)} cm²` : '']
     ]);
     pg = t.pg; y = t.y;
-    note(pg, y, 'Viited: EN ISO 10211 (soojussillad), EN ISO 6946 (pinnatakistused), EN ISO 13788 (pinnatemperatuur ja niiskus). Tühi lahter tähendab, et andmed puuduvad – programm ei tuleta puuduvaid väärtusi.');
+    y = note(pg, y, 'Viited: EN ISO 10211 (soojussillad), EN ISO 6946 (pinnatakistused), EN ISO 13788 (pinnatemperatuur ja niiskus). Tühi lahter tähendab, et andmed puuduvad – programm ei tuleta puuduvaid väärtusi.');
+    note(pg, y, 'Arvutus on tehtud programmiga IsoFlux2D (© KRO BILDCONSULT OÜ). Tulemused on ligikaudsed ja põhinevad koostaja sisestatud andmetel ning mudeli lihtsustustel; nende õigsuse kontrollimise ja kasutamise eest vastutab aruande koostaja. Programmi autor ei vastuta tulemuste kasutamisest tuleneva kahju eest.');
   }
 
   // ---------- leht: lähteandmed ----------
@@ -480,7 +481,7 @@ export function build(opt) {
       mats.map((x, i) => [String(i + 1), x.color, x.name || '', numAuto((f.thick || {})[x.id]), numAuto(x.lambda), numAuto(x.mu), sdCell(d, x)])
         .concat((m.vbs || []).map(v => ['–', '#c026d3', `${v.name || 'Aurutõke'} (joon)`, '', '', '', numAuto(v.sd)])));
     pg3 = t.pg; y3 = t.y; y3 = note(pg3, y3, 'sd = μ · d joonistatud kihi paksuse järgi; kui materjalil on sd eraldi antud (nt kile), kehtib see kihi paksusest sõltumata.');
-    note(pg3, y3, r ? `Arvutus: ${r.methodText || ''} (${r.meshText || ''}), energiabilansi viga ${num(Math.abs(r.balance), 6)} W/m. Viited: EN ISO 10211, EN ISO 6946, EN ISO 13788.` : '');
+    note(pg3, y3, r ? `Arvutus: ${r.methodText || ''} (${r.meshText || ''}), energiabilansi viga ${num(Math.abs(r.balance), 6)} W/m. Viited: EN ISO 10211, EN ISO 6946, EN ISO 13788. Arvutus on tehtud programmiga IsoFlux2D (© KRO BILDCONSULT OÜ). Tulemused on ligikaudsed ja põhinevad koostaja sisestatud andmetel ning mudeli lihtsustustel; nende õigsuse kontrollimise ja kasutamise eest vastutab aruande koostaja. Programmi autor ei vastuta tulemuste kasutamisest tuleneva kahju eest.` : 'Arvutus on tehtud programmiga IsoFlux2D (© KRO BILDCONSULT OÜ). Tulemused on ligikaudsed ja põhinevad koostaja sisestatud andmetel ning mudeli lihtsustustel; nende õigsuse kontrollimise ja kasutamise eest vastutab aruande koostaja. Programmi autor ei vastuta tulemuste kasutamisest tuleneva kahju eest.');
   }
 
   // ---------- leht: kokkuvõte (projekt) ----------

@@ -105,3 +105,8 @@ Automaatuuendused on sellest sõltumata turvalised, sest iga uuendus on allkirja
 ## Litsents
 
 MIT. Kui lisad hiljem DWG-toe LibreDWG teegiga, muutub litsents GPL-iks.
+
+
+## Autoriõigus ja vastutus
+
+© 2026 KRO BILDCONSULT OÜ. Levitatakse MIT litsentsi alusel (vt LICENSE). Programm antakse „nagu on“, ilma garantiita; tulemused on ligikaudsed ja nende kasutamise eest vastutab kasutaja. Täielik tekst: programmis menüü „Programmist“ (ⓘ).
