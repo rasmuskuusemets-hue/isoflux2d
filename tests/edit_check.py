@@ -7,7 +7,7 @@ async def main():
         b = await p.chromium.launch(); errs = []
         pg = await b.new_page(viewport={'width': 1300, 'height': 850})
         pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.goto('file://' + ROOT + '/dist/index.html'); await pg.wait_for_timeout(700)
+        await pg.goto('file://' + ROOT + '/dist/index.html'); await pg.evaluate("document.getElementById('stEx').click()"); await pg.wait_for_timeout(700)
         box = await pg.locator('#cv').bounding_box()
         S = lambda x, y: pg.evaluate(f"__app.toS({x},{y})")
         M = lambda js: pg.evaluate(js)

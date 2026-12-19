@@ -8,7 +8,7 @@ async def main():
         b = await p.chromium.launch(); errs = []
         pg = await b.new_page(viewport={'width': 1300, 'height': 850}, accept_downloads=True)
         pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.goto('file://' + ROOT + '/dist/index.html'); await pg.wait_for_timeout(600)
+        await pg.goto('file://' + ROOT + '/dist/index.html'); await pg.evaluate("document.getElementById('stEx').click()"); await pg.wait_for_timeout(600)
         print('fonts', await pg.evaluate("document.fonts.check('16px Inter') && document.fonts.check('700 20px \"Space Grotesk\"')"))
         await pg.click('#openLib'); await pg.wait_for_timeout(200)
         print('lib items', await pg.locator('#libList .it').count(), '|', (await pg.inner_text('#libInfo'))[:70])
