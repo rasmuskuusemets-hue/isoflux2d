@@ -1324,6 +1324,8 @@ function solveAny(model, o, ref) {
 }
 function compute(model, o) {
   const t0 = performance.now();
+  { const used = new Set(model.shapes.map(s => s.mat)), bad = model.materials.filter(m => used.has(m.id) && !(+m.lambda > 0)).map(m => m.name);
+    if (bad.length) throw new Error('Soojuserijuhtivus λ puudub: ' + bad.join(', ') + '. Sisesta see materjalide tabelis.'); }
   const r = solveAny(model, o);
   let r25 = null;
   if (o.frsi && Number.isFinite(r.Ti) && r.Ti > r.Te) {
@@ -1714,7 +1716,7 @@ function renderLib() {
   if ($('libCat').options.length !== cats.length + 1) { $('libCat').innerHTML = '<option value="">Kõik kategooriad</option>' + cats.map(c => `<option>${esc(c)}</option>`).join(''); $('libCat').value = cat; $('catList').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join(''); }
   const list = all.filter(m => (!q || m.name.toLowerCase().includes(q)) && (!cat || (m.category || 'Muud') === cat) && (!src || m.source === src));
   const inProj = new Set(M.materials.map(m => m.libId).filter(Boolean));
-  $('libList').innerHTML = list.length ? list.map(m => `<div class="it" data-id="${esc(m.id)}"><span class="sw" style="background:${esc(m.color)}"></span><span class="nm">${esc(m.name)}<span class="badge ${m.source !== 'std' ? 'user' : ''}">${SRC[m.source] || ''}</span><small>${esc(m.category || '')}${m.file ? ' · ' + esc(m.file) : ''}${m.rho ? ' · ' + m.rho + ' kg/m³' : ''}</small></span><span class="num">λ ${m.lambda}</span><span class="num mu">${m.mu != null ? 'μ ' + (m.mu >= 1e5 ? m.mu.toExponential(0) : m.mu) : ''}${m.sd != null ? '<br>sd ' + m.sd + ' m' : ''}</span><span class="acts"><button data-add class="${inProj.has(m.id) ? '' : 'pri'}">${inProj.has(m.id) ? 'Projektis' : 'Lisa projekti'}</button>${m.source !== 'std' ? '<button data-rm title="Eemalda raamatukogust">×</button>' : ''}</span></div>`).join('') : '<p class="note">Ühtegi materjali ei leitud.</p>';
+  $('libList').innerHTML = list.length ? list.map(m => `<div class="it" data-id="${esc(m.id)}"><span class="sw" style="background:${esc(m.color)}"></span><span class="nm">${esc(m.name)}<span class="badge ${m.source !== 'std' ? 'user' : ''}">${SRC[m.source] || ''}</span><small>${esc(m.category || '')}${m.file ? ' · ' + esc(m.file) : ''}${m.rho ? ' · ' + m.rho + ' kg/m³' : ''}${m.note ? '<br>' + esc(m.note) : ''}${m.src ? ` · <a href="${esc(m.src)}" target="_blank" rel="noopener">allikas</a>` : ''}</small></span><span class="num">λ ${m.lambda ?? '–'}</span><span class="num mu">${m.mu != null ? 'μ ' + (m.mu >= 1e5 ? m.mu.toExponential(0) : m.mu) : ''}${m.sd != null ? '<br>sd ' + m.sd + ' m' : ''}</span><span class="acts"><button data-add class="${inProj.has(m.id) ? '' : 'pri'}">${inProj.has(m.id) ? 'Projektis' : 'Lisa projekti'}</button>${m.source !== 'std' ? '<button data-rm title="Eemalda raamatukogust">×</button>' : ''}</span></div>`).join('') : '<p class="note">Ühtegi materjali ei leitud.</p>';
   $('libInfo').textContent = `Standardraamatukogu versioon ${lib.stdVersion} · kokku ${all.length} materjali, neist sinu omad ${all.filter(m => m.source !== 'std').length}. ${lib.stdNote || ''}`;
 }
 $('openLib').onclick = () => { renderLib(); $('libMsg').textContent = ''; $('libDlg').showModal(); };
@@ -1725,7 +1727,7 @@ $('libList').addEventListener('click', async e => {
   if (e.target.matches('[data-add]')) {
     const ex = M.materials.find(x => x.libId === m.id);
     if (ex) { activeMat = ex.id; renderSide(); renderLib(); return; }
-    commit(); const id = nid('m'); M.materials.push({id, libId: m.id, name: m.name, lambda: m.lambda, mu: m.mu ?? null, ...(m.sd != null ? {sd: m.sd} : {}), ...(m.rho != null ? {rho: m.rho} : {}), color: m.color}); activeMat = id; changed(); renderLib();
+    commit(); const id = nid('m'); if (!(m.lambda > 0)) flash(`${m.name}: λ puudub – sisesta see materjalide tabelis.`); M.materials.push({id, libId: m.id, ...(m.src ? {src: m.src} : {}), ...(m.hatch ? {hatch: m.hatch} : {}), name: m.name, lambda: m.lambda ?? null, mu: m.mu ?? null, ...(m.sd != null ? {sd: m.sd} : {}), ...(m.rho != null ? {rho: m.rho} : {}), color: m.color}); activeMat = id; changed(); renderLib();
     $('libMsg').textContent = `„${m.name}“ lisati projekti ja valiti aktiivseks joonistusmaterjaliks.`;
   } else if (e.target.matches('[data-rm]')) { await lib.removeUser(m.id); renderLib(); $('libMsg').textContent = `„${m.name}“ eemaldati raamatukogust (projektis olev koopia jääb alles).`; }
 });

@@ -1,69 +1,999 @@
 {
-  "library": "IsoFlux2D standardraamatukogu",
-  "version": "2026.12.1",
-  "note": "Tüüpväärtused (EN ISO 10456, EN ISO 13788 jt). λ on arvutuslik soojuserijuhtivus W/(m·K), μ veeauru difusioonitakistustegur (konservatiivne ehk suurem väärtus). Kasuta võimalusel toote deklareeritud väärtusi.",
-  "materials": [
-    {"id": "std.rb1", "name": "Raudbetoon (1 % terast)", "category": "Betoon ja mört", "lambda": 2.3, "mu": 130, "rho": 2300, "color": "#9aa3ad"},
-    {"id": "std.rb2", "name": "Raudbetoon (2 % terast)", "category": "Betoon ja mört", "lambda": 2.5, "mu": 130, "rho": 2400, "color": "#8f99a3"},
-    {"id": "std.bet2400", "name": "Betoon 2400 kg/m³", "category": "Betoon ja mört", "lambda": 2.0, "mu": 130, "rho": 2400, "color": "#a3abb3"},
-    {"id": "std.bet2000", "name": "Betoon 2000 kg/m³", "category": "Betoon ja mört", "lambda": 1.35, "mu": 100, "rho": 2000, "color": "#aab1b8"},
-    {"id": "std.tsmort", "name": "Tsementmört", "category": "Betoon ja mört", "lambda": 1.0, "mu": 10, "rho": 1800, "color": "#c9c2b6"},
-    {"id": "std.lkrohv", "name": "Lubitsementkrohv", "category": "Betoon ja mört", "lambda": 0.8, "mu": 20, "rho": 1600, "color": "#d9c8b4"},
-    {"id": "std.kkrohv", "name": "Kipskrohv", "category": "Betoon ja mört", "lambda": 0.4, "mu": 10, "rho": 1000, "color": "#ece4d6"},
-    {"id": "std.tasandus", "name": "Põrandatasandussegu", "category": "Betoon ja mört", "lambda": 1.4, "mu": 50, "rho": 2000, "color": "#b9b2a6"},
-
-    {"id": "std.ktellis", "name": "Keraamiline täistellis", "category": "Müüritis", "lambda": 0.6, "mu": 16, "rho": 1800, "color": "#b5533c"},
-    {"id": "std.koellis", "name": "Keraamiline õõnestellis", "category": "Müüritis", "lambda": 0.4, "mu": 10, "rho": 1200, "color": "#c06a50"},
-    {"id": "std.stellis", "name": "Silikaattellis", "category": "Müüritis", "lambda": 0.9, "mu": 25, "rho": 1800, "color": "#e3ddd0"},
-    {"id": "std.aeroc400", "name": "Kergbetoonplokk 400 kg/m³", "category": "Müüritis", "lambda": 0.11, "mu": 10, "rho": 400, "color": "#d8d2c6"},
-    {"id": "std.aeroc500", "name": "Kergbetoonplokk 500 kg/m³", "category": "Müüritis", "lambda": 0.13, "mu": 10, "rho": 500, "color": "#d0c9bc"},
-    {"id": "std.kkbplokk", "name": "Kergkruusbetoonplokk", "category": "Müüritis", "lambda": 0.25, "mu": 6, "rho": 900, "color": "#a59c8c"},
-    {"id": "std.paas", "name": "Paekivi", "category": "Müüritis", "lambda": 1.7, "mu": 50, "rho": 2400, "color": "#c8c0a8"},
-    {"id": "std.graniit", "name": "Graniit", "category": "Müüritis", "lambda": 2.8, "mu": 10000, "rho": 2700, "color": "#8a8580"},
-
-    {"id": "std.eps70", "name": "EPS 70", "category": "Soojustus", "lambda": 0.039, "mu": 40, "rho": 15, "color": "#f4e7a1"},
-    {"id": "std.eps100", "name": "EPS 100", "category": "Soojustus", "lambda": 0.036, "mu": 60, "rho": 20, "color": "#f2e294"},
-    {"id": "std.eps200", "name": "EPS 200", "category": "Soojustus", "lambda": 0.034, "mu": 60, "rho": 30, "color": "#efdc86"},
-    {"id": "std.epsg", "name": "Grafiitlisandiga EPS", "category": "Soojustus", "lambda": 0.031, "mu": 60, "rho": 15, "color": "#b9b7ad"},
-    {"id": "std.xps", "name": "XPS", "category": "Soojustus", "lambda": 0.034, "mu": 150, "rho": 33, "color": "#9fd3e8"},
-    {"id": "std.pir", "name": "PIR-plaat", "category": "Soojustus", "lambda": 0.022, "mu": 60, "rho": 32, "color": "#e8e08a"},
-    {"id": "std.klaasvill", "name": "Klaasvill", "category": "Soojustus", "lambda": 0.035, "mu": 1, "rho": 20, "color": "#f6d38f"},
-    {"id": "std.kivivill", "name": "Kivivill", "category": "Soojustus", "lambda": 0.036, "mu": 1, "rho": 40, "color": "#f2c38b"},
-    {"id": "std.kivivillf", "name": "Kivivill (fassaadiplaat)", "category": "Soojustus", "lambda": 0.039, "mu": 1, "rho": 140, "color": "#e9b27a"},
-    {"id": "std.puitkiudsoe", "name": "Puitkiudsoojustus", "category": "Soojustus", "lambda": 0.040, "mu": 3, "rho": 55, "color": "#c9a66b"},
-    {"id": "std.tselluvill", "name": "Tselluvill", "category": "Soojustus", "lambda": 0.040, "mu": 2, "rho": 50, "color": "#d7d0c2"},
-    {"id": "std.vahtklaas", "name": "Vahtklaas", "category": "Soojustus", "lambda": 0.045, "mu": 100000, "rho": 120, "color": "#55595e"},
-    {"id": "std.kergkruus", "name": "Kergkruus (puistematerjal)", "category": "Soojustus", "lambda": 0.10, "mu": 2, "rho": 300, "color": "#a2826a"},
-
-    {"id": "std.okaspuu", "name": "Okaspuit", "category": "Puit ja plaadid", "lambda": 0.13, "mu": 50, "rho": 500, "color": "#c99a62"},
-    {"id": "std.lehtpuu", "name": "Lehtpuit", "category": "Puit ja plaadid", "lambda": 0.18, "mu": 50, "rho": 700, "color": "#b0804a"},
-    {"id": "std.clt", "name": "Ristkihtpuit (CLT)", "category": "Puit ja plaadid", "lambda": 0.12, "mu": 50, "rho": 470, "color": "#d1a46c"},
-    {"id": "std.vineer", "name": "Vineer", "category": "Puit ja plaadid", "lambda": 0.13, "mu": 200, "rho": 500, "color": "#d8b07a"},
-    {"id": "std.osb", "name": "OSB-plaat", "category": "Puit ja plaadid", "lambda": 0.13, "mu": 50, "rho": 650, "color": "#c7a15e"},
-    {"id": "std.tuuletoke", "name": "Puitkiud-tuuletõkkeplaat", "category": "Puit ja plaadid", "lambda": 0.05, "mu": 5, "rho": 250, "color": "#8b6a45"},
-    {"id": "std.kips", "name": "Kipsplaat", "category": "Puit ja plaadid", "lambda": 0.25, "mu": 10, "rho": 900, "color": "#eeeeee"},
-    {"id": "std.kipskiud", "name": "Kipskiudplaat", "category": "Puit ja plaadid", "lambda": 0.32, "mu": 13, "rho": 1150, "color": "#e4e4e0"},
-    {"id": "std.tsementkiud", "name": "Tsementkiudplaat", "category": "Puit ja plaadid", "lambda": 0.35, "mu": 50, "rho": 1300, "color": "#b8bcbf"},
-    {"id": "std.keraamplaat", "name": "Keraamiline plaat", "category": "Puit ja plaadid", "lambda": 1.3, "mu": 300, "rho": 2300, "color": "#c9d6dc"},
-
-    {"id": "std.teras", "name": "Teras", "category": "Metallid", "lambda": 50, "mu": 1000000, "rho": 7800, "color": "#5b6b7a"},
-    {"id": "std.rteras", "name": "Roostevaba teras", "category": "Metallid", "lambda": 17, "mu": 1000000, "rho": 7900, "color": "#7d8b96"},
-    {"id": "std.alumiinium", "name": "Alumiinium", "category": "Metallid", "lambda": 160, "mu": 1000000, "rho": 2800, "color": "#a9b4bd"},
-    {"id": "std.vask", "name": "Vask", "category": "Metallid", "lambda": 380, "mu": 1000000, "rho": 8900, "color": "#b87333"},
-
-    {"id": "std.pekile", "name": "Aurutõkkekile PE 0,2 mm (sd ≈ 100 m)", "category": "Kiled ja membraanid", "lambda": 0.33, "mu": 500000, "sd": 100, "rho": 930, "color": "#7cc4e8"},
-    {"id": "std.tuulmembr", "name": "Tuuletõkkemembraan (sd ≈ 0,02 m, 0,5 mm)", "category": "Kiled ja membraanid", "lambda": 0.2, "mu": 40, "sd": 0.02, "rho": 300, "color": "#4f8fbf"},
-    {"id": "std.bituumen", "name": "Bituumenrullmaterjal", "category": "Kiled ja membraanid", "lambda": 0.23, "mu": 50000, "rho": 1100, "color": "#333333"},
-    {"id": "std.epdm", "name": "EPDM-kummi", "category": "Kiled ja membraanid", "lambda": 0.25, "mu": 6000, "rho": 1150, "color": "#2b2b2b"},
-
-    {"id": "std.liiv", "name": "Liiv ja kruus", "category": "Pinnas", "lambda": 2.0, "mu": 50, "rho": 1800, "color": "#d9c27a"},
-    {"id": "std.savi", "name": "Savi ja muld", "category": "Pinnas", "lambda": 1.5, "mu": 50, "rho": 1600, "color": "#8f6b4a"},
-    {"id": "std.kalju", "name": "Kaljupinnas", "category": "Pinnas", "lambda": 3.5, "mu": 10000, "rho": 2700, "color": "#7a7469"},
-
-    {"id": "std.klaas", "name": "Klaas", "category": "Muud", "lambda": 1.0, "mu": 1000000, "rho": 2500, "color": "#bfe3ee"},
-    {"id": "std.pvc", "name": "PVC", "category": "Muud", "lambda": 0.17, "mu": 50000, "rho": 1390, "color": "#f3f3f3"},
-    {"id": "std.polyamiid", "name": "Polüamiid (termokatkestus)", "category": "Muud", "lambda": 0.25, "mu": 50000, "rho": 1450, "color": "#3a3a3a"},
-    {"id": "std.silikoon", "name": "Silikoontihend", "category": "Muud", "lambda": 0.35, "mu": 5000, "rho": 1200, "color": "#606060"},
-    {"id": "std.ohk25", "name": "Seisev õhkkiht 25 mm (ekvivalentne)", "category": "Muud", "lambda": 0.14, "mu": 1, "rho": 1.2, "color": "#e8f4fa"}
-  ]
+ "library": "IsoFlux2D standardraamatukogu",
+ "version": "2026.12.2",
+ "note": "Tüüpväärtused (EN ISO 10456, EN ISO 13788 jt). λ on arvutuslik soojuserijuhtivus W/(m·K), μ veeauru difusioonitakistustegur (konservatiivne ehk suurem väärtus). Kasuta võimalusel toote deklareeritud väärtusi. Tootjate tooted (kategooriad „Tooted – …“) on võetud tootja dokumentidest; allikas on igal materjalil (src). Kui väärtust dokumendist ei leitud, on väli tühi.",
+ "materials": [
+  {
+   "id": "std.rb1",
+   "name": "Raudbetoon (1 % terast)",
+   "category": "Betoon ja mört",
+   "lambda": 2.3,
+   "mu": 130,
+   "rho": 2300,
+   "color": "#9aa3ad"
+  },
+  {
+   "id": "std.rb2",
+   "name": "Raudbetoon (2 % terast)",
+   "category": "Betoon ja mört",
+   "lambda": 2.5,
+   "mu": 130,
+   "rho": 2400,
+   "color": "#8f99a3"
+  },
+  {
+   "id": "std.bet2400",
+   "name": "Betoon 2400 kg/m³",
+   "category": "Betoon ja mört",
+   "lambda": 2.0,
+   "mu": 130,
+   "rho": 2400,
+   "color": "#a3abb3"
+  },
+  {
+   "id": "std.bet2000",
+   "name": "Betoon 2000 kg/m³",
+   "category": "Betoon ja mört",
+   "lambda": 1.35,
+   "mu": 100,
+   "rho": 2000,
+   "color": "#aab1b8"
+  },
+  {
+   "id": "std.tsmort",
+   "name": "Tsementmört",
+   "category": "Betoon ja mört",
+   "lambda": 1.0,
+   "mu": 10,
+   "rho": 1800,
+   "color": "#c9c2b6"
+  },
+  {
+   "id": "std.lkrohv",
+   "name": "Lubitsementkrohv",
+   "category": "Betoon ja mört",
+   "lambda": 0.8,
+   "mu": 20,
+   "rho": 1600,
+   "color": "#d9c8b4"
+  },
+  {
+   "id": "std.kkrohv",
+   "name": "Kipskrohv",
+   "category": "Betoon ja mört",
+   "lambda": 0.4,
+   "mu": 10,
+   "rho": 1000,
+   "color": "#ece4d6"
+  },
+  {
+   "id": "std.tasandus",
+   "name": "Põrandatasandussegu",
+   "category": "Betoon ja mört",
+   "lambda": 1.4,
+   "mu": 50,
+   "rho": 2000,
+   "color": "#b9b2a6"
+  },
+  {
+   "id": "std.ktellis",
+   "name": "Keraamiline täistellis",
+   "category": "Müüritis",
+   "lambda": 0.6,
+   "mu": 16,
+   "rho": 1800,
+   "color": "#b5533c"
+  },
+  {
+   "id": "std.koellis",
+   "name": "Keraamiline õõnestellis",
+   "category": "Müüritis",
+   "lambda": 0.4,
+   "mu": 10,
+   "rho": 1200,
+   "color": "#c06a50"
+  },
+  {
+   "id": "std.stellis",
+   "name": "Silikaattellis",
+   "category": "Müüritis",
+   "lambda": 0.9,
+   "mu": 25,
+   "rho": 1800,
+   "color": "#e3ddd0"
+  },
+  {
+   "id": "std.aeroc400",
+   "name": "Kergbetoonplokk 400 kg/m³",
+   "category": "Müüritis",
+   "lambda": 0.11,
+   "mu": 10,
+   "rho": 400,
+   "color": "#d8d2c6"
+  },
+  {
+   "id": "std.aeroc500",
+   "name": "Kergbetoonplokk 500 kg/m³",
+   "category": "Müüritis",
+   "lambda": 0.13,
+   "mu": 10,
+   "rho": 500,
+   "color": "#d0c9bc"
+  },
+  {
+   "id": "std.kkbplokk",
+   "name": "Kergkruusbetoonplokk",
+   "category": "Müüritis",
+   "lambda": 0.25,
+   "mu": 6,
+   "rho": 900,
+   "color": "#a59c8c"
+  },
+  {
+   "id": "std.paas",
+   "name": "Paekivi",
+   "category": "Müüritis",
+   "lambda": 1.7,
+   "mu": 50,
+   "rho": 2400,
+   "color": "#c8c0a8"
+  },
+  {
+   "id": "std.graniit",
+   "name": "Graniit",
+   "category": "Müüritis",
+   "lambda": 2.8,
+   "mu": 10000,
+   "rho": 2700,
+   "color": "#8a8580"
+  },
+  {
+   "id": "std.eps70",
+   "name": "EPS 70",
+   "category": "Soojustus",
+   "lambda": 0.039,
+   "mu": 40,
+   "rho": 15,
+   "color": "#f4e7a1"
+  },
+  {
+   "id": "std.eps100",
+   "name": "EPS 100",
+   "category": "Soojustus",
+   "lambda": 0.036,
+   "mu": 60,
+   "rho": 20,
+   "color": "#f2e294"
+  },
+  {
+   "id": "std.eps200",
+   "name": "EPS 200",
+   "category": "Soojustus",
+   "lambda": 0.034,
+   "mu": 60,
+   "rho": 30,
+   "color": "#efdc86"
+  },
+  {
+   "id": "std.epsg",
+   "name": "Grafiitlisandiga EPS",
+   "category": "Soojustus",
+   "lambda": 0.031,
+   "mu": 60,
+   "rho": 15,
+   "color": "#b9b7ad"
+  },
+  {
+   "id": "std.xps",
+   "name": "XPS",
+   "category": "Soojustus",
+   "lambda": 0.034,
+   "mu": 150,
+   "rho": 33,
+   "color": "#9fd3e8"
+  },
+  {
+   "id": "std.pir",
+   "name": "PIR-plaat",
+   "category": "Soojustus",
+   "lambda": 0.022,
+   "mu": 60,
+   "rho": 32,
+   "color": "#e8e08a"
+  },
+  {
+   "id": "std.klaasvill",
+   "name": "Klaasvill",
+   "category": "Soojustus",
+   "lambda": 0.035,
+   "mu": 1,
+   "rho": 20,
+   "color": "#f6d38f"
+  },
+  {
+   "id": "std.kivivill",
+   "name": "Kivivill",
+   "category": "Soojustus",
+   "lambda": 0.036,
+   "mu": 1,
+   "rho": 40,
+   "color": "#f2c38b"
+  },
+  {
+   "id": "std.kivivillf",
+   "name": "Kivivill (fassaadiplaat)",
+   "category": "Soojustus",
+   "lambda": 0.039,
+   "mu": 1,
+   "rho": 140,
+   "color": "#e9b27a"
+  },
+  {
+   "id": "std.puitkiudsoe",
+   "name": "Puitkiudsoojustus",
+   "category": "Soojustus",
+   "lambda": 0.04,
+   "mu": 3,
+   "rho": 55,
+   "color": "#c9a66b"
+  },
+  {
+   "id": "std.tselluvill",
+   "name": "Tselluvill",
+   "category": "Soojustus",
+   "lambda": 0.04,
+   "mu": 2,
+   "rho": 50,
+   "color": "#d7d0c2"
+  },
+  {
+   "id": "std.vahtklaas",
+   "name": "Vahtklaas",
+   "category": "Soojustus",
+   "lambda": 0.045,
+   "mu": 100000,
+   "rho": 120,
+   "color": "#55595e"
+  },
+  {
+   "id": "std.kergkruus",
+   "name": "Kergkruus (puistematerjal)",
+   "category": "Soojustus",
+   "lambda": 0.1,
+   "mu": 2,
+   "rho": 300,
+   "color": "#a2826a"
+  },
+  {
+   "id": "std.okaspuu",
+   "name": "Okaspuit",
+   "category": "Puit ja plaadid",
+   "lambda": 0.13,
+   "mu": 50,
+   "rho": 500,
+   "color": "#c99a62"
+  },
+  {
+   "id": "std.lehtpuu",
+   "name": "Lehtpuit",
+   "category": "Puit ja plaadid",
+   "lambda": 0.18,
+   "mu": 50,
+   "rho": 700,
+   "color": "#b0804a"
+  },
+  {
+   "id": "std.clt",
+   "name": "Ristkihtpuit (CLT)",
+   "category": "Puit ja plaadid",
+   "lambda": 0.12,
+   "mu": 50,
+   "rho": 470,
+   "color": "#d1a46c"
+  },
+  {
+   "id": "std.vineer",
+   "name": "Vineer",
+   "category": "Puit ja plaadid",
+   "lambda": 0.13,
+   "mu": 200,
+   "rho": 500,
+   "color": "#d8b07a"
+  },
+  {
+   "id": "std.osb",
+   "name": "OSB-plaat",
+   "category": "Puit ja plaadid",
+   "lambda": 0.13,
+   "mu": 50,
+   "rho": 650,
+   "color": "#c7a15e"
+  },
+  {
+   "id": "std.tuuletoke",
+   "name": "Puitkiud-tuuletõkkeplaat",
+   "category": "Puit ja plaadid",
+   "lambda": 0.05,
+   "mu": 5,
+   "rho": 250,
+   "color": "#8b6a45"
+  },
+  {
+   "id": "std.kips",
+   "name": "Kipsplaat",
+   "category": "Puit ja plaadid",
+   "lambda": 0.25,
+   "mu": 10,
+   "rho": 900,
+   "color": "#eeeeee"
+  },
+  {
+   "id": "std.kipskiud",
+   "name": "Kipskiudplaat",
+   "category": "Puit ja plaadid",
+   "lambda": 0.32,
+   "mu": 13,
+   "rho": 1150,
+   "color": "#e4e4e0"
+  },
+  {
+   "id": "std.tsementkiud",
+   "name": "Tsementkiudplaat",
+   "category": "Puit ja plaadid",
+   "lambda": 0.35,
+   "mu": 50,
+   "rho": 1300,
+   "color": "#b8bcbf"
+  },
+  {
+   "id": "std.keraamplaat",
+   "name": "Keraamiline plaat",
+   "category": "Puit ja plaadid",
+   "lambda": 1.3,
+   "mu": 300,
+   "rho": 2300,
+   "color": "#c9d6dc"
+  },
+  {
+   "id": "std.teras",
+   "name": "Teras",
+   "category": "Metallid",
+   "lambda": 50,
+   "mu": 1000000,
+   "rho": 7800,
+   "color": "#5b6b7a"
+  },
+  {
+   "id": "std.rteras",
+   "name": "Roostevaba teras",
+   "category": "Metallid",
+   "lambda": 17,
+   "mu": 1000000,
+   "rho": 7900,
+   "color": "#7d8b96"
+  },
+  {
+   "id": "std.alumiinium",
+   "name": "Alumiinium",
+   "category": "Metallid",
+   "lambda": 160,
+   "mu": 1000000,
+   "rho": 2800,
+   "color": "#a9b4bd"
+  },
+  {
+   "id": "std.vask",
+   "name": "Vask",
+   "category": "Metallid",
+   "lambda": 380,
+   "mu": 1000000,
+   "rho": 8900,
+   "color": "#b87333"
+  },
+  {
+   "id": "std.pekile",
+   "name": "Aurutõkkekile PE 0,2 mm (sd ≈ 100 m)",
+   "category": "Kiled ja membraanid",
+   "lambda": 0.33,
+   "mu": 500000,
+   "sd": 100,
+   "rho": 930,
+   "color": "#7cc4e8"
+  },
+  {
+   "id": "std.tuulmembr",
+   "name": "Tuuletõkkemembraan (sd ≈ 0,02 m, 0,5 mm)",
+   "category": "Kiled ja membraanid",
+   "lambda": 0.2,
+   "mu": 40,
+   "sd": 0.02,
+   "rho": 300,
+   "color": "#4f8fbf"
+  },
+  {
+   "id": "std.bituumen",
+   "name": "Bituumenrullmaterjal",
+   "category": "Kiled ja membraanid",
+   "lambda": 0.23,
+   "mu": 50000,
+   "rho": 1100,
+   "color": "#333333"
+  },
+  {
+   "id": "std.epdm",
+   "name": "EPDM-kummi",
+   "category": "Kiled ja membraanid",
+   "lambda": 0.25,
+   "mu": 6000,
+   "rho": 1150,
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "std.liiv",
+   "name": "Liiv ja kruus",
+   "category": "Pinnas",
+   "lambda": 2.0,
+   "mu": 50,
+   "rho": 1800,
+   "color": "#d9c27a"
+  },
+  {
+   "id": "std.savi",
+   "name": "Savi ja muld",
+   "category": "Pinnas",
+   "lambda": 1.5,
+   "mu": 50,
+   "rho": 1600,
+   "color": "#8f6b4a"
+  },
+  {
+   "id": "std.kalju",
+   "name": "Kaljupinnas",
+   "category": "Pinnas",
+   "lambda": 3.5,
+   "mu": 10000,
+   "rho": 2700,
+   "color": "#7a7469"
+  },
+  {
+   "id": "std.klaas",
+   "name": "Klaas",
+   "category": "Muud",
+   "lambda": 1.0,
+   "mu": 1000000,
+   "rho": 2500,
+   "color": "#bfe3ee"
+  },
+  {
+   "id": "std.pvc",
+   "name": "PVC",
+   "category": "Muud",
+   "lambda": 0.17,
+   "mu": 50000,
+   "rho": 1390,
+   "color": "#f3f3f3"
+  },
+  {
+   "id": "std.polyamiid",
+   "name": "Polüamiid (termokatkestus)",
+   "category": "Muud",
+   "lambda": 0.25,
+   "mu": 50000,
+   "rho": 1450,
+   "color": "#3a3a3a"
+  },
+  {
+   "id": "std.silikoon",
+   "name": "Silikoontihend",
+   "category": "Muud",
+   "lambda": 0.35,
+   "mu": 5000,
+   "rho": 1200,
+   "color": "#606060"
+  },
+  {
+   "id": "std.ohk25",
+   "name": "Seisev õhkkiht 25 mm (ekvivalentne)",
+   "category": "Muud",
+   "lambda": 0.14,
+   "mu": 1,
+   "rho": 1.2,
+   "color": "#e8f4fa"
+  },
+  {
+   "id": "std.knauf.white",
+   "name": "Knauf White GKB kipsplaat",
+   "category": "Tooted – kipsplaadid",
+   "lambda": 0.25,
+   "mu": 10,
+   "color": "#ececea",
+   "src": "https://knauf.com/lt-LT/p/produktas/white-12-5-mm-10003_0266",
+   "note": "μ 10 (kuiv) / 4 (niiske); kasutatud 10"
+  },
+  {
+   "id": "std.knauf.blue",
+   "name": "Knauf Blue kipsplaat (DFH2IR)",
+   "category": "Tooted – kipsplaadid",
+   "lambda": 0.25,
+   "mu": 10,
+   "color": "#dfe8f3",
+   "src": "https://knauf.com/lt-LT/p/produktas/blue-12-5-mm-13019_0266",
+   "note": "μ 10/4; kasutatud 10"
+  },
+  {
+   "id": "std.knauf.red",
+   "name": "Knauf Red GKF tuletõkkekipsplaat",
+   "category": "Tooted – kipsplaadid",
+   "lambda": 0.25,
+   "mu": 10,
+   "rho": 800,
+   "color": "#f1e3e1",
+   "src": "https://knauf.com/api/download-center/v1/assets/4cf9629a-50f3-41f3-be4d-00703c37c0b9?download=true&country=ee",
+   "note": "μ 10/4 (EN ISO 10456); kasutatud 10; tihedus ≥ 800"
+  },
+  {
+   "id": "std.knauf.kek",
+   "name": "Knauf KEK erikõva kipsplaat",
+   "category": "Tooted – kipsplaadid",
+   "lambda": 0.25,
+   "mu": 10,
+   "rho": 1000,
+   "color": "#eee6da",
+   "src": "https://puumarket.ee/wp-content/uploads/Knauf_kipsplaat_KEK_2018.pdf"
+  },
+  {
+   "id": "std.knauf.thermo",
+   "name": "Knauf Thermoboard GKF (kütte-/jahutuslagi)",
+   "category": "Tooted – kipsplaadid",
+   "lambda": 0.3,
+   "mu": null,
+   "color": "#e4e4e4",
+   "src": "https://knauf.com/et-EE/p/toode/thermoboard-gkf-10-mm-10034_0107",
+   "note": "μ tootelehel puudub"
+  },
+  {
+   "id": "std.knauf.kts",
+   "name": "Knauf Green KTS tuuletõkkekipsplaat 9,5",
+   "category": "Tooted – kipsplaadid",
+   "lambda": null,
+   "mu": 15,
+   "color": "#d8ead2",
+   "src": "https://knauf.com/et-EE/p/toode/kipsplaat-green-kts-9-5-mm-13006_0107",
+   "note": "λ tootelehel ei leitud – sisesta toote tehniliselt lehelt"
+  },
+  {
+   "id": "std.bauroc.classic",
+   "name": "Bauroc Classic poorbetoonplokk (425)",
+   "category": "Tooted – plokid",
+   "lambda": 0.11,
+   "mu": 10,
+   "rho": 425,
+   "color": "#e9e4d8",
+   "src": "https://ehituseabc.ee/downloadattachment/143633/A002522",
+   "note": "λDesign 0,11 (λ10,dry 0,10); μ 5/10 (EN 1745), kasutatud 10"
+  },
+  {
+   "id": "std.bauroc.ecoterm",
+   "name": "Bauroc Ecoterm+ poorbetoonplokk (300)",
+   "category": "Tooted – plokid",
+   "lambda": 0.08,
+   "mu": 10,
+   "rho": 300,
+   "color": "#efeadf",
+   "src": "https://ehituseabc.ee/downloadattachment/143706/A033460",
+   "note": "λDesign 0,08 (λ10,dry 0,072); μ 5/10 (EN 1745), kasutatud 10"
+  },
+  {
+   "id": "std.fibo3",
+   "name": "Fibo 3 kergkruusbetoonplokk",
+   "category": "Tooted – plokid",
+   "lambda": 0.2,
+   "mu": 15,
+   "rho": 740,
+   "color": "#b9b6ae",
+   "src": "https://patmar.ee/pood/ehitusmaterjalid/muurimaterjalid/fibo-plokid/fibo-plokk-150-efekt-alusel-72tk-ehk-9m%C2%B2/",
+   "note": "λ10,dry 0,20 (EN 1745 tabel); μ 5/15, kasutatud 15"
+  },
+  {
+   "id": "std.fibo5",
+   "name": "Fibo 5 kergkruusbetoonplokk",
+   "category": "Tooted – plokid",
+   "lambda": 0.24,
+   "mu": 15,
+   "rho": 890,
+   "color": "#aaa79f",
+   "src": "https://patmar.ee/pood/ehitusmaterjalid/muurimaterjalid/fibo-plokid/fibo-plokk-150-efekt-alusel-72tk-ehk-9m%C2%B2/",
+   "note": "λ10,dry 0,24 (EN 1745 tabel); μ 5/15, kasutatud 15"
+  },
+  {
+   "id": "std.columbia.oones",
+   "name": "Columbia-Kivi betoonõõnesplokk (tühi)",
+   "category": "Tooted – plokid",
+   "lambda": 1.19,
+   "mu": null,
+   "color": "#8f949a",
+   "src": "https://www.decora.ee/17995-columbia-kivi-reaplokk-hp-140x190x390",
+   "note": "ekvivalentne λ müüritisele 1,19; μ tootjalt ei leitud. Täisvalatud müüritise λ tootja ei avalda."
+  },
+  {
+   "id": "std.isover.kl33",
+   "name": "ISOVER KL 33 klaasvill",
+   "category": "Tooted – mineraalvill",
+   "lambda": 0.033,
+   "mu": 1,
+   "color": "#f3e7a6",
+   "src": "https://puumarket.ee/wp-content/uploads/kyttekulud.pdf",
+   "note": "λD toote tähise järgi (ISOVER klassifikatsioon); μ = 1 (ISOVER-villad)"
+  },
+  {
+   "id": "std.isover.kl35",
+   "name": "ISOVER KL 35 klaasvill",
+   "category": "Tooted – mineraalvill",
+   "lambda": 0.035,
+   "mu": 1,
+   "color": "#f3e7a6",
+   "src": "https://puumarket.ee/wp-content/uploads/kyttekulud.pdf",
+   "note": "λD toote tähise järgi (ISOVER klassifikatsioon); μ = 1 (ISOVER-villad)"
+  },
+  {
+   "id": "std.isover.kl37",
+   "name": "ISOVER KL 37 klaasvill",
+   "category": "Tooted – mineraalvill",
+   "lambda": 0.037,
+   "mu": 1,
+   "color": "#f3e7a6",
+   "src": "https://puumarket.ee/wp-content/uploads/kyttekulud.pdf",
+   "note": "λD toote tähise järgi (ISOVER klassifikatsioon); μ = 1 (ISOVER-villad)"
+  },
+  {
+   "id": "std.isover.kt37",
+   "name": "ISOVER KT 37 rull klaasvill",
+   "category": "Tooted – mineraalvill",
+   "lambda": 0.037,
+   "mu": 1,
+   "color": "#f3e7a6",
+   "src": "https://puumarket.ee/wp-content/uploads/kyttekulud.pdf",
+   "note": "λD toote tähise järgi (ISOVER klassifikatsioon); μ = 1 (ISOVER-villad)"
+  },
+  {
+   "id": "std.isover.kt40",
+   "name": "ISOVER KT 40 rull klaasvill",
+   "category": "Tooted – mineraalvill",
+   "lambda": 0.04,
+   "mu": 1,
+   "color": "#f3e7a6",
+   "src": "https://puumarket.ee/wp-content/uploads/kyttekulud.pdf",
+   "note": "λD toote tähise järgi (ISOVER klassifikatsioon); μ = 1 (ISOVER-villad)"
+  },
+  {
+   "id": "std.isover.std35",
+   "name": "ISOVER Standard 35 klaasvill",
+   "category": "Tooted – mineraalvill",
+   "lambda": 0.035,
+   "mu": 1,
+   "color": "#f3e7a6",
+   "src": "https://espak.ee/epood/wp-content/uploads/2023/03/ISOVER_STANDARD_35.pdf",
+   "note": "MU1"
+  },
+  {
+   "id": "std.knauf.unifit035",
+   "name": "Knauf Insulation Unifit 035 klaasvill",
+   "category": "Tooted – mineraalvill",
+   "lambda": 0.035,
+   "mu": 1,
+   "color": "#efe2a0",
+   "src": "https://knauf.com/et-EE/p/toode/unifit-035-23911_4216"
+  },
+  {
+   "id": "std.knauf.unifit037",
+   "name": "Knauf Insulation Unifit 037 klaasvill",
+   "category": "Tooted – mineraalvill",
+   "lambda": 0.037,
+   "mu": null,
+   "color": "#efe2a0",
+   "src": "https://knauf.com/et-EE/p/toode/unifit-037-26566_4216",
+   "note": "λ toote tähise järgi; μ tootelehel puudub"
+  },
+  {
+   "id": "std.knauf.expert036",
+   "name": "Knauf Insulation Expert 036 klaasvill",
+   "category": "Tooted – mineraalvill",
+   "lambda": 0.036,
+   "mu": null,
+   "color": "#efe2a0",
+   "src": "https://knauf.com/lv-LV/p/produkts/expert-036-28526_4216",
+   "note": "μ tootelehel puudub"
+  },
+  {
+   "id": "std.knauf.naturboardapp",
+   "name": "Knauf Insulation NaturBoard A++ klaasvill",
+   "category": "Tooted – mineraalvill",
+   "lambda": 0.033,
+   "mu": null,
+   "color": "#efe2a0",
+   "src": "https://knauf.com/et-EE/p/toode/naturboard-a-28528_4216",
+   "note": "μ tootelehel puudub"
+  },
+  {
+   "id": "std.knauf.naturoll039",
+   "name": "Knauf Insulation Naturoll Pro 039 (rull) klaasvill",
+   "category": "Tooted – mineraalvill",
+   "lambda": 0.039,
+   "mu": null,
+   "color": "#efe2a0",
+   "src": "https://knauf.com/et-EE/p/toode/naturoll-pro-039-23877_4216",
+   "note": "λ toote tähise järgi; μ DoP-s NPD"
+  },
+  {
+   "id": "std.rw.superrock",
+   "name": "Rockwool SUPERROCK kivivill",
+   "category": "Tooted – mineraalvill",
+   "lambda": 0.035,
+   "mu": 1,
+   "color": "#d9b98a",
+   "src": "https://www.rockwool.com/ee/tooted/78971030175488791/",
+   "note": "μ = 1 (MU1)"
+  },
+  {
+   "id": "std.rw.superrockp",
+   "name": "Rockwool SUPERROCK PREMIUM kivivill",
+   "category": "Tooted – mineraalvill",
+   "lambda": 0.034,
+   "mu": 1,
+   "color": "#d9b98a",
+   "src": "https://www.rockwool.com/siteassets/rw-ee/5.0-support/dokumendid/tehniline-spetsifikatsioon/superrock_premium_ee_datasheet.pdf",
+   "note": "μ = 1 (MU1)"
+  },
+  {
+   "id": "std.rw.rockminplus",
+   "name": "Rockwool ROCKMIN PLUS kivivill",
+   "category": "Tooted – mineraalvill",
+   "lambda": 0.037,
+   "mu": 1,
+   "color": "#d9b98a",
+   "src": "https://www.rockwool.com/ee/tooted/rockmin-plus/",
+   "note": "μ = 1 (MU1)"
+  },
+  {
+   "id": "std.rw.frontrockplus",
+   "name": "Rockwool FRONTROCK PLUS (fassaad) kivivill",
+   "category": "Tooted – mineraalvill",
+   "lambda": 0.035,
+   "mu": 1,
+   "color": "#d9b98a",
+   "src": "https://www.rockwool.com/siteassets/rw-ee/5.0-support/dokumendid/tehniline-spetsifikatsioon/frontrock_plus_ee_datasheet.pdf",
+   "note": "μ = 1 (MU1)"
+  },
+  {
+   "id": "std.rw.frontrockprem",
+   "name": "Rockwool FRONTROCK PREMIUM (fassaad) kivivill",
+   "category": "Tooted – mineraalvill",
+   "lambda": 0.034,
+   "mu": 1,
+   "color": "#d9b98a",
+   "src": "https://www.rockwool.com/siteassets/rw-ee/5.0-support/dokumendid/tehniline-spetsifikatsioon/frontrock_premium_ee_datasheet.pdf",
+   "note": "μ = 1 (MU1)"
+  },
+  {
+   "id": "std.rw.ventirock",
+   "name": "Rockwool VENTIROCK kivivill",
+   "category": "Tooted – mineraalvill",
+   "lambda": 0.035,
+   "mu": 1,
+   "color": "#d9b98a",
+   "src": "https://www.rockwool.com/syssiteassets/rw-ee/5.0-support/dokumendid/tehniline-spetsifikatsioon/ventirock_ee_datasheet.pdf",
+   "note": "μ = 1 (MU1)"
+  },
+  {
+   "id": "std.rw.ventirockplus",
+   "name": "Rockwool VENTIROCK PLUS kivivill",
+   "category": "Tooted – mineraalvill",
+   "lambda": 0.034,
+   "mu": 1,
+   "color": "#d9b98a",
+   "src": "https://www.rockwool.com/ee/tooted/ventirock-plus/",
+   "note": "μ = 1 (MU1)"
+  },
+  {
+   "id": "std.rw.ventirocksuper",
+   "name": "Rockwool VENTIROCK SUPER kivivill",
+   "category": "Tooted – mineraalvill",
+   "lambda": 0.033,
+   "mu": 1,
+   "color": "#d9b98a",
+   "src": "https://www.rockwool.com/syssiteassets/rw-ee/5.0-support/dokumendid/tehniline-spetsifikatsioon/ventirock_super_ee_datasheet.pdf",
+   "note": "μ = 1 (MU1)"
+  },
+  {
+   "id": "std.rw.steprockplus",
+   "name": "Rockwool STEPROCK PLUS (põrand) kivivill",
+   "category": "Tooted – mineraalvill",
+   "lambda": 0.035,
+   "mu": 1,
+   "color": "#d9b98a",
+   "src": "https://www.rockwool.com/siteassets/rw-ee/5.0-support/dokumendid/tehniline-spetsifikatsioon/steprock_plus_ee_tehniline_spetsifikatsioon.pdf",
+   "note": "μ = 1 (MU1)"
+  },
+  {
+   "id": "std.rw.roofrock60",
+   "name": "Rockwool ROOFROCK 60 (lamekatus) kivivill",
+   "category": "Tooted – mineraalvill",
+   "lambda": 0.037,
+   "mu": 1,
+   "color": "#d9b98a",
+   "src": "https://www.rockwool.com/siteassets/rw-ee/5.0-support/dokumendid/tehniline-spetsifikatsioon/roofrock_60_ee_tehniline_spetsifikatsioon.pdf",
+   "note": "μ = 1 (MU1)"
+  },
+  {
+   "id": "std.rw.rocktonp",
+   "name": "Rockwool ROCKTON PREMIUM kivivill",
+   "category": "Tooted – mineraalvill",
+   "lambda": 0.035,
+   "mu": null,
+   "color": "#d9b98a",
+   "src": "https://editserver.rockwool.com/siteassets/rw-ee/5.0-support/broueuerid-ja-hinnakirjad/broueuerid/et-kaart-2023-2025.pdf",
+   "note": "μ kaardil puudub"
+  },
+  {
+   "id": "std.isover.rkl31",
+   "name": "ISOVER RKL-31 Facade tuuletõkkeplaat",
+   "category": "Tooted – tuuletõkkeplaadid",
+   "lambda": 0.031,
+   "mu": 1,
+   "color": "#e8dc95",
+   "src": "https://puumarket.ee/wp-content/uploads/isover_facade_susteemijuhend_web_04-2022.pdf",
+   "note": "μ = 1 (ISOVER-villad)"
+  },
+  {
+   "id": "std.kingspan.tw55",
+   "name": "Kingspan Therma TW55 PIR (karkass)",
+   "category": "Tooted – PIR/PUR",
+   "lambda": 0.022,
+   "mu": null,
+   "color": "#f4d36b",
+   "src": "https://espak.ee/epood/wp-content/uploads/2021/11/146771_Kingspan-Insulation-Tooteloend.pdf",
+   "note": "Alumiiniumlaminaat mõlemal pool, sd > 100 m (difusioonikindel). Südamiku μ tootja ei avalda – lisa laminaadid aurutõkkejoonena."
+  },
+  {
+   "id": "std.kingspan.tw50",
+   "name": "Kingspan Therma TW50 PIR (kivisein)",
+   "category": "Tooted – PIR/PUR",
+   "lambda": 0.022,
+   "mu": null,
+   "color": "#f4d36b",
+   "src": "https://espak.ee/epood/wp-content/uploads/2021/11/146771_Kingspan-Insulation-Tooteloend.pdf",
+   "note": "Alumiiniumlaminaat mõlemal pool, sd > 100 m (difusioonikindel). Südamiku μ tootja ei avalda – lisa laminaadid aurutõkkejoonena."
+  },
+  {
+   "id": "std.kingspan.tp10",
+   "name": "Kingspan Therma TP10 PIR (viilkatus)",
+   "category": "Tooted – PIR/PUR",
+   "lambda": 0.022,
+   "mu": null,
+   "color": "#f4d36b",
+   "src": "https://espak.ee/epood/wp-content/uploads/2021/11/146771_Kingspan-Insulation-Tooteloend.pdf",
+   "note": "Alumiiniumlaminaat mõlemal pool, sd > 100 m (difusioonikindel). Südamiku μ tootja ei avalda – lisa laminaadid aurutõkkejoonena."
+  },
+  {
+   "id": "std.kingspan.tf70",
+   "name": "Kingspan Therma TF70 PIR (põrand)",
+   "category": "Tooted – PIR/PUR",
+   "lambda": 0.022,
+   "mu": null,
+   "color": "#f4d36b",
+   "src": "https://espak.ee/epood/wp-content/uploads/2021/11/146771_Kingspan-Insulation-Tooteloend.pdf",
+   "note": "Alumiiniumlaminaat mõlemal pool, sd > 100 m (difusioonikindel). Südamiku μ tootja ei avalda – lisa laminaadid aurutõkkejoonena."
+  },
+  {
+   "id": "std.kingspan.tr26",
+   "name": "Kingspan Therma TR26 PIR (lamekatus)",
+   "category": "Tooted – PIR/PUR",
+   "lambda": 0.022,
+   "mu": null,
+   "color": "#f4d36b",
+   "src": "https://espak.ee/epood/wp-content/uploads/2021/11/146771_Kingspan-Insulation-Tooteloend.pdf",
+   "note": "Alumiiniumlaminaat mõlemal pool, sd > 100 m (difusioonikindel). Südamiku μ tootja ei avalda – lisa laminaadid aurutõkkejoonena."
+  },
+  {
+   "id": "std.estplast.eps60",
+   "name": "Estplast EPS 60",
+   "category": "Tooted – EPS",
+   "lambda": 0.039,
+   "mu": 40,
+   "color": "#f2f2ee",
+   "src": "https://estplast.ee/pdf/2023/Toimuvusdeklaratsioon%20EPS60%202023%20(005).pdf",
+   "note": "λD toimivusdeklaratsioonist; μ 20–40 (DoP), kasutatud suurem"
+  },
+  {
+   "id": "std.estplast.eps60s",
+   "name": "Estplast EPS 60 Silver",
+   "category": "Tooted – EPS",
+   "lambda": 0.032,
+   "mu": 40,
+   "color": "#c9c9cf",
+   "src": "https://estplast.ee/pdf/2023/Toimuvusdeklaratsioon%20EPS60%20SILVER%202023%201110%20(003).pdf",
+   "note": "λD toimivusdeklaratsioonist; μ 20–40 (DoP), kasutatud suurem"
+  },
+  {
+   "id": "std.estplast.eps80",
+   "name": "Estplast EPS 80",
+   "category": "Tooted – EPS",
+   "lambda": 0.038,
+   "mu": 40,
+   "color": "#f2f2ee",
+   "src": "https://estplast.ee/pdf/2023/Toimuvusdeklaratsioon%20EPS80%202023%200311.pdf",
+   "note": "λD toimivusdeklaratsioonist; μ 20–40 (DoP), kasutatud suurem"
+  },
+  {
+   "id": "std.estplast.eps100",
+   "name": "Estplast EPS 100",
+   "category": "Tooted – EPS",
+   "lambda": 0.037,
+   "mu": 70,
+   "color": "#f2f2ee",
+   "src": "https://estplast.ee/pdf/2023/Toimuvusdeklaratsioon%20EPS%20100%202023%200311.pdf",
+   "note": "λD toimivusdeklaratsioonist; μ 30–70 (DoP), kasutatud suurem"
+  },
+  {
+   "id": "std.estplast.eps100s",
+   "name": "Estplast EPS 100 Silver",
+   "category": "Tooted – EPS",
+   "lambda": 0.031,
+   "mu": 70,
+   "color": "#c9c9cf",
+   "src": "https://estplast.ee/pdf/2023/Toimuvusdeklaratsioon%20EPS100%20SILVER%202023%200311.pdf",
+   "note": "λD toimivusdeklaratsioonist; μ 30–70 (DoP), kasutatud suurem"
+  },
+  {
+   "id": "std.estplast.eps120pp",
+   "name": "Estplast EPS 120 Perimeeter Pluss",
+   "category": "Tooted – EPS",
+   "lambda": 0.035,
+   "mu": 70,
+   "color": "#f2f2ee",
+   "src": "https://estplast.ee/pdf/2023/Toimuvusdeklaratsioon%20EPS120%20PP%202023%200211.pdf",
+   "note": "λD toimivusdeklaratsioonist; μ 30–70 (DoP), kasutatud suurem"
+  },
+  {
+   "id": "std.estplast.eps150pp",
+   "name": "Estplast EPS 150 Perimeeter Pluss",
+   "category": "Tooted – EPS",
+   "lambda": 0.034,
+   "mu": 70,
+   "color": "#f2f2ee",
+   "src": "https://estplast.ee/pdf/2023/Toimuvusdeklaratsioon%20EPS%20150PP%202023%200311.pdf",
+   "note": "λD toimivusdeklaratsioonist; μ 30–70 (DoP), kasutatud suurem"
+  },
+  {
+   "id": "std.estplast.eps200pp",
+   "name": "Estplast EPS 200 Perimeeter Pluss",
+   "category": "Tooted – EPS",
+   "lambda": 0.033,
+   "mu": 100,
+   "color": "#f2f2ee",
+   "src": "https://estplast.ee/pdf/2023/Toimivusdeklaratsioon%20EPS%20200%20PP%202023%200311.pdf",
+   "note": "λD toimivusdeklaratsioonist; μ 40–100 (DoP), kasutatud suurem"
+  },
+  {
+   "id": "std.estplast.eps60f",
+   "name": "Estplast EPS 60 Fassaad",
+   "category": "Tooted – EPS",
+   "lambda": 0.04,
+   "mu": null,
+   "color": "#f2f2ee",
+   "src": "https://ehituseabc.ee/downloadattachment/183037/A113600",
+   "note": "μ toimivusdeklaratsioonis puudub"
+  },
+  {
+   "id": "std.wedi",
+   "name": "wedi ehitusplaat (XPS + tsementkate)",
+   "category": "Tooted – ehitusplaadid",
+   "lambda": 0.036,
+   "mu": 100,
+   "rho": 32,
+   "color": "#7fb3e0",
+   "src": "https://puumarket.ee/toode/ehitusplaat-wedi-125x600x2500mm/",
+   "note": "XPS-südamik: λ EN 13164 0,036; μ EN 12086 100"
+  }
+ ]
 }
