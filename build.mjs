@@ -7,6 +7,7 @@ const cfg = existsSync('isoflux2d.config.json') ? JSON.parse(readFileSync('isofl
 const libUrl = process.env.LIB_URL || cfg.libraryUpdateUrl || '';
 
 const platform = await build({ entryPoints: ['src/platform.js'], bundle: true, format: 'iife', minify: true, write: false, target: 'es2020' });
+const hatch = await build({ entryPoints: ['src/hatch.mjs'], bundle: true, format: 'iife', minify: true, write: false, target: 'es2020' });
 const fem = await build({ entryPoints: ['src/fem.mjs'], bundle: true, format: 'iife', minify: true, write: false, target: 'es2020' });
 const report = await build({ entryPoints: ['src/report.js'], bundle: true, format: 'iife', minify: true, write: false, target: 'es2020', loader: { '.ttf': 'base64' }, external: ['html2canvas', 'dompurify', 'canvg'] });
 
@@ -31,6 +32,7 @@ const parts = {
   '/*SOLVER*/': readFileSync('src/solver.js', 'utf8'),
   '/*DXF*/': readFileSync('src/dxf.js', 'utf8'),
   '/*FEM*/': fem.outputFiles[0].text,
+  '/*HATCH*/': hatch.outputFiles[0].text,
   '/*MATLIB*/': readFileSync('src/matlib.js', 'utf8'),
   '/*STDLIB*/': JSON.stringify(JSON.parse(readFileSync('src/materials.json', 'utf8'))),
   '/*VERSION*/': pkg.version,

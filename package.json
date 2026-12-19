@@ -1,7 +1,7 @@
 {
   "name": "isoflux2d",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Tasuta 2D-soojussildade ja niiskuse arvutusprogramm",
   "license": "MIT",
   "scripts": {

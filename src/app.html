@@ -121,8 +121,13 @@ input[type=checkbox],input[type=radio]{accent-color:#111312;min-height:0}
 .tabs button.on{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--line)}
 .pane{padding:14px 14px 24px;display:none}.pane.on{display:block}
 .pane h3{font-size:15px;font-weight:700;margin:22px 0 8px}.pane h3:first-child,.pane .flex:first-child h3{margin-top:0}
-.row{display:grid;grid-template-columns:16px 20px minmax(0,1fr) 46px 50px 40px 22px 22px;gap:4px;align-items:center;padding:3px 4px;margin:0 -4px 2px;border-radius:8px}
+.row{display:grid;grid-template-columns:16px 20px 22px minmax(0,1fr) 46px 50px 40px 22px 22px;gap:4px;align-items:center;padding:3px 4px;margin:0 -4px 2px;border-radius:8px}
 .row:hover{background:var(--panel)}
+.hb{width:22px;height:22px;min-height:0;padding:0;border:1px solid var(--line);border-radius:5px;background-size:cover;cursor:pointer}
+#hatchGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:12px}
+#hatchGrid button{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:6px;min-height:0;font-size:12px;text-align:left;border:1px solid var(--line);border-radius:9px}
+#hatchGrid button.on{border-color:#00b86b;box-shadow:0 0 0 2px rgb(0 184 107/.3)}
+#hatchGrid img{width:100%;height:46px;border-radius:5px;border:1px solid var(--line)}
 .row.bc{grid-template-columns:20px 24px minmax(0,1fr) 48px 48px 44px 28px}
 .row input{min-height:30px;padding:3px 7px;border-color:transparent;background:transparent}
 .row:hover input:not([type=radio]):not([type=color]),.row input:focus{border-color:var(--line2);background:var(--bg)}
@@ -187,7 +192,7 @@ dialog textarea{width:100%;height:200px;font:12px/1.4 ui-monospace,monospace}
     <canvas id="cv"></canvas>
     <div class="hint chip" id="hint"></div>
     <div class="chip" id="selBar"><b id="selCount"></b><button data-sb="dup" title="Kopeeri (Ctrl+D)">Kopeeri</button><button data-sb="arr" title="Massiivkoopia">Massiiv…</button><button data-sb="front" title="Too ette">Ette</button><button data-sb="del" title="Kustuta (Delete)">Kustuta</button></div>
-    <div class="legend chip" id="legend"><select id="view" style="width:100%;font-size:13px;min-height:30px"><option value="T">Temperatuur, °C</option><option value="phi">Suhteline niiskus φ, %</option></select><div class="bar" id="lgBar"></div><div class="ends"><span id="lgMin"></span><span id="lgMax"></span></div><div class="lab" id="lgIso"></div><label class="flex" style="margin-top:6px"><input type="checkbox" id="showRes" checked style="min-height:0"><span>Näita tulemust</span></label><label class="flex" id="meshTogL" style="margin-top:2px"><input type="checkbox" id="showMesh" style="min-height:0"><span>Näita arvutusvõrku</span></label></div>
+    <div class="legend chip" id="legend"><select id="view" style="width:100%;font-size:13px;min-height:30px"><option value="T">Temperatuur, °C</option><option value="phi">Suhteline niiskus φ, %</option></select><div class="bar" id="lgBar"></div><div class="ends"><span id="lgMin"></span><span id="lgMax"></span></div><div class="lab" id="lgIso"></div><label class="flex" style="margin-top:6px"><input type="checkbox" id="showRes" checked style="min-height:0"><span>Näita tulemust</span></label><label class="flex" id="meshTogL" style="margin-top:2px"><input type="checkbox" id="showMesh" style="min-height:0"><span>Näita arvutusvõrku</span></label><label class="flex" style="margin-top:2px"><input type="checkbox" id="showHatch" checked style="min-height:0"><span>Näita viirutust</span></label></div>
     <div class="hud chip" id="hud">x 0 · y 0 mm</div>
   </div>
   <aside class="side">
@@ -195,8 +200,8 @@ dialog textarea{width:100%;height:200px;font:12px/1.4 ui-monospace,monospace}
 
     <section class="pane on" id="p-mat">
       <div class="flex" style="justify-content:space-between;margin-bottom:4px"><h3>Projekti materjalid</h3><button id="openLib" class="pri">Raamatukogu…</button></div>
-      <p class="note" style="margin:0 0 8px">Märgi materjal, millega joonistad. λ – soojuserijuhtivus, W/(m·K). μ – veeauru difusioonitakistustegur (kile või membraani puhul μ = s<sub>d</sub> / paksus; nt s<sub>d</sub> 100 m ja 0,2 mm → μ = 500 000).</p>
-      <div class="heads" style="grid-template-columns:16px 20px minmax(0,1fr) 46px 50px 40px 22px 22px;gap:4px;text-align:right"><span></span><span></span><span style="text-align:left">Nimetus</span><span>λ</span><span>μ</span><span>s<sub>d</sub>, m</span><span></span><span></span></div>
+      <p class="note" style="margin:0 0 8px">Märgi materjal, millega joonistad. λ – soojuserijuhtivus, W/(m·K). μ – veeauru difusioonitakistustegur – s<sub>d</sub> arvutatakse ise: s<sub>d</sub> = μ · d joonistatud kihi paksuse järgi (hall arv). Kui sisestad s<sub>d</sub> ise (nt kile, mis on joonisel paksem), kehtib see kihi paksusest sõltumata.</p>
+      <div class="heads" style="grid-template-columns:16px 20px 22px minmax(0,1fr) 46px 50px 40px 22px 22px;gap:4px;text-align:right"><span></span><span></span><span></span><span style="text-align:left">Nimetus</span><span>λ</span><span>μ</span><span>s<sub>d</sub>, m</span><span></span><span></span></div>
       <div id="matList"></div>
       <button id="addMat" class="addbtn">+ Lisa materjal</button>
       <h3>Joonestamine</h3>
@@ -290,6 +295,11 @@ dialog textarea{width:100%;height:200px;font:12px/1.4 ui-monospace,monospace}
   <p class="note">Import tunneb THERMi materjalifaile (Materials.xml), selle programmi XML-i ning CSV-faile päisega <i>Nimi;λ;μ;Kategooria;Tihedus;Värv</i>. Kui μ puudub, võib anda s<sub>d</sub> (m) ja paksuse (mm). Projekti lisatud materjal on projekti koopia: raamatukogu hilisem muutmine projekti ei muuda.</p>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
+<dialog id="hatchDlg">
+  <div class="flex" style="justify-content:space-between"><h3 id="hatchTitle">Viirutus</h3><button id="hatchClose">Sulge</button></div>
+  <p class="note">Viirutus on joonise tingmärk – arvutust see ei mõjuta. Näha on joonisel (kui tulemuse kuva on väljas) ja aruande joonisel ning tingmärkides.</p>
+  <div id="hatchGrid"></div>
+</dialog>
 <dialog id="startDlg">
   <div class="st-head"><svg class="st-logo" viewBox="0 0 1024 1024"><use href="#ifxLogo"/></svg><div><h3>IsoFlux2D</h3><p class="note" id="stVer" style="margin:0"></p></div></div>
   <div class="st-btns"><button id="stNew" class="pri">+ Uus töö</button><button id="stOpen">Ava fail…</button><button id="stEx">Näidisdetail</button></div>
@@ -366,6 +376,7 @@ dialog textarea{width:100%;height:200px;font:12px/1.4 ui-monospace,monospace}
 /*SOLVER*/
 /*DXF*/
 /*FEM*/
+/*HATCH*/
 /*MATLIB*/
 window.STD_LIB = /*STDLIB*/;
 window.APP_VERSION = '/*VERSION*/';
@@ -481,7 +492,7 @@ $('stEx').onclick = () => { const p = makeProject('single', {}, exampleModel(), 
 function normalize(m) {
   const ex = exampleModel(); m.psi = m.psi || []; m.bcLines = m.bcLines || []; m.dims = m.dims || []; m.bg = m.bg || []; m.vbs = m.vbs || []; m.probes = m.probes || [];
   m.form = Object.assign({measure: 'ruumi sisemõõdud', A: {mode: 'none', value: null, det: null}, P: {mode: 'none', value: null, det: null}, vb: null, limit: 0.8, comments: '', thick: {}}, m.form || {});
-  for (const x of m.materials) { const e = ex.materials.find(e => e.id === x.id); if (x.mu === undefined) x.mu = e ? e.mu : null; if (x.sd === undefined && e && e.sd != null) x.sd = e.sd; }
+  for (const x of m.materials) { if (x.hatch === undefined && window.Hatch) x.hatch = Hatch.guessHatch(x.name); const e = ex.materials.find(e => e.id === x.id); if (x.mu === undefined) x.mu = e ? e.mu : null; if (x.sd === undefined && e && e.sd != null) x.sd = e.sd; }
   if (!m.bcs.some(b => b.adiabatic)) m.bcs.push({id: 'adiab', name: 'Adiabaatne', adiabatic: true, T: null, Rs: null, RH: null, color: '#8a8f98'});
   const Tmax = Math.max(...m.bcs.filter(b => !b.adiabatic).map(b => b.T));
   for (const b of m.bcs) if (!b.adiabatic && !Number.isFinite(b.RH)) b.RH = b.T === Tmax ? 50 : 90;
@@ -849,6 +860,20 @@ function draw() {
   const path = (pts, holes) => { ctx.beginPath(); sub(pts); if (holes) holes.forEach(sub); };
   for (const s of M.shapes) { path(s.pts, s.holes); ctx.fillStyle = matC.get(s.mat) || '#ccc'; ctx.fill('evenodd'); }
   const res = result && showRes();
+  if (!res && $('showHatch').checked && M.shapes.length) {
+    let bx = [Infinity, Infinity, -Infinity, -Infinity]; for (const s of M.shapes) for (const p of s.pts) { bx[0] = Math.min(bx[0], p[0]); bx[1] = Math.min(bx[1], p[1]); bx[2] = Math.max(bx[2], p[0]); bx[3] = Math.max(bx[3], p[1]); }
+    let u = Hatch.hatchUnit(Math.hypot(bx[2] - bx[0], bx[3] - bx[1])); while (u * sc < 6) u *= 2;
+    const matH = new Map(M.materials.map(m => [m.id, m.hatch ?? Hatch.guessHatch(m.name)]));
+    const [vx0, vy1] = toW(0, 0), [vx1, vy0] = toW(W, H);
+    for (const s of M.shapes) {
+      const t = matH.get(s.mat); if (!t || t === 'none') continue;
+      let a = [Infinity, Infinity, -Infinity, -Infinity]; for (const p of s.pts) { a[0] = Math.min(a[0], p[0]); a[1] = Math.min(a[1], p[1]); a[2] = Math.max(a[2], p[0]); a[3] = Math.max(a[3], p[1]); }
+      if (a[2] < vx0 || a[0] > vx1 || a[3] < vy0 || a[1] > vy1) continue;
+      ctx.save(); path(s.pts, s.holes); ctx.clip('evenodd');
+      drawPrimsCtx(ctx, shapeHatch(s, t, u), toS, sc, 0.8);
+      ctx.restore();
+    }
+  }
   if (res && resImg) {
     const G = result.grid; const s0 = toS(G.minX, G.minY + G.ny * G.h);
     ctx.imageSmoothingEnabled = false; ctx.drawImage(resImg, s0[0], s0[1], G.nx * G.h * sc, G.ny * G.h * sc);
@@ -950,13 +975,73 @@ function draw() {
 function showTab(t) { for (const b of $('tabs').children) b.classList.toggle('on', b.dataset.t === t); for (const p of document.querySelectorAll('.pane')) p.classList.toggle('on', p.id === 'p-' + t); }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.t); });
 function renderSide() { if (M && M.form) setTimeout(renderEstForm, 0); $('bgInfo').textContent = M.bg && M.bg.length ? `Taustajoonisel on ${M.bg.length} joonelõiku. Tööriist „Täida“ teeb joontega piiratud alast materjalipinna.` : 'Taustajoonist pole. Impordi DXF-fail nupuga „Impordi DXF“.'; renderMats(); renderBCs(); renderSel(); renderPsi(); }
+// ---------- Kihi paksus ja sd ----------
+// kujundi paksus joonisel (mm): ristkülikul lühem külg, hulknurgal kumera katte minimaalne laius
+function shapeThick(s) {
+  if (!s || !s.pts || s.pts.length < 3) return null;
+  const P = [...s.pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = []; for (const p of P) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  const H = lo.slice(0, -1).concat(up.slice(0, -1)); if (H.length < 3) return null;
+  let best = Infinity;
+  for (let i = 0; i < H.length; i++) { const a = H[i], b = H[(i + 1) % H.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!L) continue; let m = 0; for (const q of H) m = Math.max(m, Math.abs(cr(a, b, q)) / L); best = Math.min(best, m); }
+  return Number.isFinite(best) ? best : null;
+}
+function matThick(model, id) { const t = model.shapes.filter(s => s.mat === id).map(shapeThick).filter(v => v > 0); return t.length ? {min: Math.min(...t), max: Math.max(...t), n: t.length} : null; }
+const sameT = t => t && t.max - t.min <= Math.max(0.01, 0.005 * t.max);
+// sd materjali kohta: antud sd (kihi paksusest sõltumatu) või μ·d joonise paksuse järgi
+function matSd(model, m) {
+  if (m.sd != null && +m.sd >= 0) return {mode: 'sd', sd: +m.sd};
+  const t = matThick(model, m.id); if (!(+m.mu > 0) || !t) return null;
+  return {mode: 'mu', min: m.mu * t.min / 1000, max: m.mu * t.max / 1000, t};
+}
+const sdText = q => !q ? '' : q.mode === 'sd' ? fmt(q.sd, 3) : (Math.abs(q.max - q.min) <= 0.005 * q.max ? fmt(q.min, 3) : fmt(q.min, 2) + '…' + fmt(q.max, 2));
+// ---------- Viirutused ----------
+const hatchName = m => (Hatch.HATCHES.find(h => h[0] === (m.hatch ?? Hatch.guessHatch(m.name))) || ['', 'Puudub'])[1];
+const hIconCache = new Map();
+function hatchIcon(type, color, w = 44, h = 44, u = 7) {
+  const k = type + color + w + 'x' + h; if (hIconCache.has(k)) return hIconCache.get(k);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  x.fillStyle = color || '#ddd'; x.fillRect(0, 0, w, h);
+  const R = [[0, 0], [w, 0], [w, h], [0, h]];
+  drawPrimsCtx(x, Hatch.hatchPrims({pts: R}, type, u), (a, b) => [a, b], 1, 1.1);
+  const url = c.toDataURL(); hIconCache.set(k, url); return url;
+}
+function drawPrimsCtx(x, prims, T, k, lw) {
+  x.strokeStyle = 'rgba(20,24,22,.62)'; x.fillStyle = 'rgba(20,24,22,.62)'; x.lineWidth = lw; x.beginPath();
+  for (const q of prims) {
+    if (q.l) { const a = T(q.l[0], q.l[1]), b = T(q.l[2], q.l[3]); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); }
+    else if (q.p) q.p.forEach((p, i) => { const a = T(p[0], p[1]); i ? x.lineTo(a[0], a[1]) : x.moveTo(a[0], a[1]); });
+    else if (q.c) { const a = T(q.c[0], q.c[1]); x.moveTo(a[0] + q.c[2] * k, a[1]); x.arc(a[0], a[1], q.c[2] * k, 0, 6.2832); }
+  }
+  x.stroke(); x.beginPath();
+  for (const q of prims) if (q.d) { const a = T(q.d[0], q.d[1]), r = Math.max(0.7, q.d[2] * k); x.moveTo(a[0] + r, a[1]); x.arc(a[0], a[1], r, 0, 6.2832); }
+  x.fill();
+}
+const hatchCache = new WeakMap();
+function shapeHatch(s, type, u) {
+  const key = type + '|' + u + '|' + JSON.stringify(s.pts) + JSON.stringify(s.holes || null);
+  const c = hatchCache.get(s); if (c && c.key === key) return c.prims;
+  const prims = Hatch.hatchPrims(s, type, u); hatchCache.set(s, {key, prims}); return prims;
+}
+let hatchMat = null;
+function openHatch(id) {
+  const m = M.materials.find(x => x.id === id); if (!m) return; hatchMat = id;
+  const cur = m.hatch ?? Hatch.guessHatch(m.name);
+  $('hatchTitle').textContent = 'Viirutus: ' + m.name;
+  $('hatchGrid').innerHTML = Hatch.HATCHES.map(([k, n]) => `<button data-h="${k}" class="${k === cur ? 'on' : ''}"><img alt="" src="${hatchIcon(k, m.color, 120, 46, 9)}"><span>${esc(n)}</span></button>`).join('');
+  $('hatchDlg').showModal();
+}
+$('hatchGrid').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (!b) return; const m = M.materials.find(x => x.id === hatchMat); if (!m) return; commit(); m.hatch = b.dataset.h; persist(); renderMats(); draw(); $('hatchDlg').close(); });
+$('hatchClose').onclick = () => $('hatchDlg').close();
 function renderMats() {
-  $('matList').innerHTML = M.materials.map(m => `<div class="row" data-id="${esc(m.id)}"><input type="radio" name="am" ${m.id === activeMat ? 'checked' : ''} aria-label="Aktiivne"><input type="color" value="${esc(m.color)}" data-f="color" aria-label="Värv"><input value="${esc(m.name)}" data-f="name" aria-label="Nimetus"><input type="number" step="any" min="0" value="${m.lambda}" data-f="lambda" aria-label="λ"><input type="number" step="any" min="0" value="${m.mu ?? ''}" data-f="mu" aria-label="μ"><input type="number" step="any" min="0" value="${m.sd ?? ''}" data-f="sd" aria-label="sd"><button class="x" data-star title="Salvesta minu raamatukokku">★</button><button class="x" data-del title="Kustuta">×</button></div>`).join('');
+  $('matList').innerHTML = M.materials.map(m => `<div class="row" data-id="${esc(m.id)}"><input type="radio" name="am" ${m.id === activeMat ? 'checked' : ''} aria-label="Aktiivne"><input type="color" value="${esc(m.color)}" data-f="color" aria-label="Värv"><button class="hb" data-hatch title="Viirutus: ${esc(hatchName(m))}" style="background-image:url(${hatchIcon(m.hatch ?? Hatch.guessHatch(m.name), m.color)})"></button><input value="${esc(m.name)}" data-f="name" aria-label="Nimetus"><input type="number" step="any" min="0" value="${m.lambda}" data-f="lambda" aria-label="λ"><input type="number" step="any" min="0" value="${m.mu ?? ''}" data-f="mu" aria-label="μ"><input type="number" step="any" min="0" value="${m.sd ?? ''}" data-f="sd" aria-label="sd" placeholder="${(q => q && q.mode === 'mu' ? sdText(q) : '')(matSd(M, m))}" title="${m.sd != null ? 'Antud sd – kehtib sõltumata joonistatud paksusest (nt kile). Tühjenda, et arvutada μ·d järgi.' : 'Tühi: sd = μ · d joonistatud kihi paksuse järgi (hall arv). Sisesta väärtus, kui sd peab olema paksusest sõltumatu.'}"><button class="x" data-star title="Salvesta minu raamatukokku">★</button><button class="x" data-del title="Kustuta">×</button></div>`).join('');
 }
 function renderBCs() {
   $('bcList').innerHTML = M.bcs.map(b => b.adiabatic ? `<div class="row bc" data-id="${esc(b.id)}"><input type="radio" name="ab" ${b.id === activeBC ? 'checked' : ''} aria-label="Aktiivne"><input type="color" value="${esc(b.color)}" data-f="color" aria-label="Värv"><input value="${esc(b.name)}" data-f="name" aria-label="Nimetus"><span class="note" style="grid-column:span 3;margin:0;align-self:center">q = 0 (lõikeserv, sümmeetriatelg)</span><span></span></div>` : `<div class="row bc" data-id="${esc(b.id)}"><input type="radio" name="ab" ${b.id === activeBC ? 'checked' : ''} aria-label="Aktiivne"><input type="color" value="${esc(b.color)}" data-f="color" aria-label="Värv"><input value="${esc(b.name)}" data-f="name" aria-label="Nimetus"><input type="number" step="any" value="${b.T}" data-f="T" aria-label="Temperatuur"><input type="number" step="any" min="0" value="${b.Rs}" data-f="Rs" aria-label="Pinnatakistus"><input type="number" step="any" min="0" max="100" value="${b.RH}" data-f="RH" aria-label="Suhteline niiskus"><button class="x" data-del title="Kustuta">×</button></div>`).join('');
 }
 function bindList(el, arrName, setActive) {
+  el.addEventListener('click', e => { const hb = e.target.closest('[data-hatch]'); if (hb) { e.preventDefault(); openHatch(hb.closest('.row').dataset.id); } });
   el.addEventListener('change', e => {
     const row = e.target.closest('.row'); if (!row) return; const it = M[arrName].find(x => x.id === row.dataset.id); if (!it) return;
     if (e.target.type === 'radio') { setActive(it.id); return; }
@@ -1027,7 +1112,8 @@ function renderSelInner() {
     else if (s) geo = `<label class="lab" style="display:block;margin-top:8px">Nurkpunktid (x, y mm; üks punkt reale)<textarea data-g="pts" rows="6" style="width:100%">${s.pts.map(p => p.join(', ')).join('\n')}</textarea></label>`;
     else { const b = list.map(bbox).reduce((p, q) => [Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[2], q[2]), Math.max(p[3], q[3])]); geo = `<p class="note">Valiku ulatus ${fmt(b[2] - b[0], 0)} × ${fmt(b[3] - b[1], 0)} mm.</p>`; }
     box.innerHTML = `<h3>${s ? (s.type === 'rect' ? 'Ristkülik' : 'Hulknurk') : list.length + ' kujundit valitud'}</h3>
-      <label class="lab" style="display:grid;gap:3px">Materjal${s ? '' : ' (muudab kõigi valitute materjali)'}<select data-g="mat" style="width:100%">${opts}</select></label>${geo}
+      <label class="lab" style="display:grid;gap:3px">Materjal${s ? '' : ' (muudab kõigi valitute materjali)'}<select data-g="mat" style="width:100%">${opts}</select></label>${geo}${s ? (() => { const m = M.materials.find(x => x.id === s.mat), d = shapeThick(s); if (!m || !d) return ''; const fixed = m.sd != null && +m.sd >= 0;
+        return `<p class="note">Kihi paksus joonisel d = <b>${fmt(d, 1)} mm</b>${s.type === 'rect' ? '' : ' (kujundi kitsaim laius)'} · ${fixed ? `s<sub>d</sub> = <b>${fmt(+m.sd, 3)} m</b> (antud, paksusest sõltumatu; arvutuses μ = s<sub>d</sub>/d = ${fmt(+m.sd / (d / 1000), 0)})` : +m.mu > 0 ? `s<sub>d</sub> = μ·d = ${fmt(m.mu, 0)} × ${fmt(d / 1000, 4)} m = <b>${fmt(m.mu * d / 1000, 3)} m</b>` : 'μ ja s<sub>d</sub> puuduvad'}</p>`; })() : ''}
       <div class="flex" style="margin-top:10px"><button data-a="dup" title="Ctrl+D">Kopeeri</button><button data-a="front">Too ette</button><button data-a="back">Vii taha</button><button data-a="del">Kustuta</button></div>
       <h3>Massiivkoopia</h3>
       <div class="card" style="margin:0">
@@ -1246,12 +1332,17 @@ function compute(model, o) {
   }
   if (o.moist && Number.isFinite(r.Ti) && r.Ti > r.Te) {
     const used = new Set(model.shapes.map(s => s.mat));
-    const missing = model.materials.filter(m => used.has(m.id) && !(+m.mu > 0)).map(m => m.name);
+    const missing = [];
+    for (const m of model.materials) {
+      if (!used.has(m.id)) continue;
+      if (m.sd != null && +m.sd >= 0) { const t = matThick(model, m.id); if (!t) missing.push(m.name + ' (paksus)'); else if (!sameT(t)) missing.push(`${m.name} (antud sd, kuid kihid on erineva paksusega ${fmt(t.min, 1)}…${fmt(t.max, 1)} mm – sisesta μ või tee eraldi materjalid)`); }
+      else if (!(+m.mu > 0)) missing.push(m.name + ' (μ või sd)');
+    }
     for (const v of (model.vbs || [])) if (!(+v.sd >= 0) || v.sd === null) missing.push(`${v.name || 'Aurutõke'} (sd)`);
     if (missing.length) r.moistMissing = missing;
     else {
       const Mv = JSON.parse(JSON.stringify(model));
-      for (const m of Mv.materials) m.lambda = 1 / Math.max(+m.mu || 1, 1e-6);
+      for (const m of Mv.materials) { let mu = +m.mu; if (m.sd != null && +m.sd >= 0) { const t = matThick(model, m.id); if (t) mu = Math.max(+m.sd, 1e-4) / (t.max / 1000); } m.lambda = 1 / Math.max(mu || 1, 1e-6); m.muEff = mu; }
       for (const b of Mv.bcs) { b.T = (Math.min(100, Math.max(0, b.RH ?? 80)) / 100) * psat(b.T); b.Rs = 0; }
       if (o.method === 'fvm' && (model.vbs || []).length) r.vbWarn = true;
       const rv = solveAny(Mv, {...o, vapour: true}, r);
@@ -1317,7 +1408,7 @@ function renderRes() {
 }
 $('bCalc').onclick = calc;
 $('bUndo').onclick = undo; $('bRedo').onclick = redo; $('bFit').onclick = fit;
-$('showRes').onchange = draw; $('showMesh').onchange = draw;
+$('showRes').onchange = draw; $('showMesh').onchange = draw; $('showHatch').onchange = draw;
 $('method').onchange = () => { const fem = $('method').value === 'fem'; $('qualL').style.display = fem ? '' : 'none'; $('meshHL').style.display = fem ? 'none' : ''; };
 $('view').onchange = () => { if (result) { buildResImg(result); draw(); } };
 $('snap').onchange = draw;
@@ -1584,7 +1675,7 @@ $('rpGo').onclick = async () => {
         msg(`Arvutan: ${d.name}…`); await tick();
         try { r = compute(d.model, calcOpts()); results.set(d.id, r); } catch (e) { r = null; msg(`${d.name}: ${e.message}`); await tick(); }
       }
-      out.push({d, name: d.name, model: d.model, result: r, fieldT: r ? fieldImage(r, d.model, 'T') : null, fieldPhi: r && r.moist ? fieldImage(r, d.model, 'phi') : null, probes: probeVals(d.model, r)});
+      out.push({d, name: d.name, model: d.model, result: r, fieldT: r ? fieldImage(r, d.model, 'T') : null, fieldPhi: r && r.moist ? fieldImage(r, d.model, 'phi') : null, probes: probeVals(d.model, r), sdMap: Object.fromEntries(d.model.materials.map(m => [m.id, sdText(matSd(d.model, m))]))});
     }
     // osamudelid (avatäide, pinnas) – arvuta vajadusel
     for (const o of out) for (const k of ['A', 'P']) {

@@ -1,6 +1,7 @@
 // PDF-aruanne: A4, joonis mõõtkavas, kirjanurk igal lehel.
 // Põhimõte: programm ei tuleta puuduvaid andmeid – kui väärtust pole, jääb lahter tühjaks.
 import { jsPDF } from 'jspdf';
+import { hatchPrims, guessHatch } from './hatch.mjs';
 import fontReg from './fonts/Inter-400Regular.ttf';
 import fontBold from './fonts/Inter-700Bold.ttf';
 
@@ -159,6 +160,24 @@ export function build(opt) {
     return isFinite(b[0]) ? b : [0, 0, 100, 100];
   }
   // joonistab mudeli kasti da mõõtkavas sc (lõigatud kasti piiridega)
+  const sdCell = (d, x) => (d && d.sdMap && d.sdMap[x.id]) || numAuto(x.sd);
+  const hatchOf = x => x ? (x.hatch ?? guessHatch(x.name)) : 'none';
+  // viirutus: kujundi kontuur lõikeks, primitiivid paberikoordinaatides
+  function drawHatch(rings, type, u, X, Y, k, lw = 0.12) {
+    if (!type || type === 'none') return;
+    const prims = hatchPrims({ pts: rings[0], holes: rings.slice(1) }, type, u); if (!prims.length) return;
+    doc.saveGraphicsState();
+    const ops = []; for (const ring of rings) { ring.forEach((p, i) => ops.push({ op: i ? 'l' : 'm', c: [X(p[0]), Y(p[1])] })); ops.push({ op: 'h', c: [] }); }
+    doc.path(ops); doc.clipEvenOdd(); doc.discardPath();
+    doc.setDrawColor(35); doc.setFillColor(35); doc.setLineWidth(lw);
+    for (const q of prims) {
+      if (q.l) doc.line(X(q.l[0]), Y(q.l[1]), X(q.l[2]), Y(q.l[3]));
+      else if (q.p) { const o = q.p.map((p, i) => ({ op: i ? 'l' : 'm', c: [X(p[0]), Y(p[1])] })); doc.path(o); doc.stroke(); }
+      else if (q.c) doc.circle(X(q.c[0]), Y(q.c[1]), q.c[2] / k, 'S');
+      else if (q.d) doc.circle(X(q.d[0]), Y(q.d[1]), Math.max(0.08, q.d[2] / k), 'F');
+    }
+    doc.restoreGraphicsState();
+  }
   function drawModel(m, r, da, sc, mats) {
     const b = modelBox(m), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
     const X = v => da.x + da.w / 2 + (v - cx) / sc, Y = v => da.y + da.h / 2 - (v - cy) / sc;
@@ -172,6 +191,8 @@ export function build(opt) {
       for (const ring of [s.pts, ...(s.holes || [])]) { ring.forEach((p, i) => ops.push({ op: i ? 'l' : 'm', c: [X(p[0]), Y(p[1])] })); ops.push({ op: 'h', c: [] }); }
       doc.setFillColor(...hex(matOf.get(s.mat)?.color)); doc.setDrawColor(40);
       doc.path(ops); doc.fillStrokeEvenOdd();
+      drawHatch([s.pts, ...(s.holes || [])], hatchOf(matOf.get(s.mat)), 2.2 * sc, X, Y, sc);
+      doc.setDrawColor(40); doc.setLineWidth(0.18);
     }
     for (const s of m.shapes) {
       const ip = interiorPoint(s.pts), wpap = ip.w / sc;
@@ -198,15 +219,21 @@ export function build(opt) {
   function legend(m, mats, x0, y0, w) {
     let ly = y0; const colW = w / 2; let k = 0;
     text('Tingmärgid', x0, ly, { size: 8, bold: true }); ly += 4.2;
-    const items = [...mats.map((x, i) => ({ t: 'm', n: i + 1, c: x.color, s: `${x.name}${isNum(x.lambda) ? `  (λ ${numAuto(x.lambda)} W/(m·K))` : ''}` })),
+    const items = [...mats.map((x, i) => ({ t: 'm', n: i + 1, c: x.color, h: hatchOf(x), s: `${x.name}${isNum(x.lambda) ? `  (λ ${numAuto(x.lambda)} W/(m·K))` : ''}` })),
       ...m.bcs.filter(x => m.bcLines.some(l => l.bc === x.id)).map(x => ({ t: 'b', c: x.color, ad: x.adiabatic, s: x.adiabatic ? `${x.name} (soojusvoog 0)` : `${x.name}${isNum(x.T) ? `  T ${numAuto(x.T)} °C` : ''}${isNum(x.Rs) ? `, Rs ${numAuto(x.Rs)} m²K/W` : ''}` })),
       ...(m.vbs || []).map(v => ({ t: 'v', s: `${v.name || 'Aurutõke'} (joon)${isNum(v.sd) ? `  sd ${numAuto(v.sd)} m` : ''}` }))];
     for (const it of items) {
       const x = x0 + (k % 2) * colW, y = ly + Math.floor(k / 2) * 4.6;
-      if (it.t === 'm') { doc.setFillColor(...hex(it.c)); doc.setDrawColor(60); doc.setLineWidth(0.15); doc.rect(x, y - 2.7, 5, 3.2, 'FD'); text(String(it.n), x + 2.5, y - 0.3, { size: 5.5, bold: true, align: 'center' }); }
+      if (it.t === 'm') {
+        text(String(it.n), x + 1.2, y - 0.3, { size: 6, bold: true, align: 'center' });
+        const sx = x + 2.6, sw = 7, R = [[sx, y - 2.9], [sx + sw, y - 2.9], [sx + sw, y + 0.5], [sx, y + 0.5]];
+        doc.setFillColor(...hex(it.c)); doc.setDrawColor(60); doc.setLineWidth(0.15); doc.rect(sx, y - 2.9, sw, 3.4, 'F');
+        drawHatch([R], it.h, 1.1, v => v, v => v, 1, 0.1);
+        doc.setDrawColor(60); doc.setLineWidth(0.15); doc.rect(sx, y - 2.9, sw, 3.4, 'S');
+      }
       else if (it.t === 'v') { doc.setDrawColor(192, 38, 211); doc.setLineWidth(0.5); doc.setLineDashPattern([1.6, 0.9], 0); doc.line(x, y - 1.1, x + 5, y - 1.1); doc.setLineDashPattern([], 0); }
       else { doc.setDrawColor(...hex(it.c)); doc.setLineWidth(0.8); if (it.ad) doc.setLineDashPattern([0.8, 0.8], 0); doc.line(x, y - 1.1, x + 5, y - 1.1); doc.setLineDashPattern([], 0); }
-      text(it.s, x + 7, y, { size: 7, maxW: colW - 9 });
+      text(it.s, x + (it.t === 'm' ? 11.5 : 7), y, { size: 7, maxW: colW - (it.t === 'm' ? 13.5 : 9) });
       k++;
     }
     return ly + Math.ceil(k / 2) * 4.6;
@@ -351,8 +378,8 @@ export function build(opt) {
     let y = heading(pg, 'Lähteandmed', 'Materjalide tehnilised andmed ja piirtingimused nii, nagu need on sisestatud');
     text('Materjalid', a.x, y + 2, { size: 9, bold: true }); y += 5;
     let t = table(pg, y, [{ h: 'Nr', w: 9 }, { h: '', w: 8, swatch: true }, { h: 'Materjal', w: 58 }, { h: 'λ, W/(m·K)', w: 21, align: 'right' }, { h: 'μ, –', w: 21, align: 'right' }, { h: 'sd, m', w: 18, align: 'right' }, { h: 'ρ, kg/m³', w: 18, align: 'right' }, { h: 'Allikas', w: 0 }],
-      mats.map((x, i) => [String(i + 1), x.color, x.name || '', numAuto(x.lambda), numAuto(x.mu), numAuto(x.sd), numAuto(x.rho), x.libId ? (x.libId.startsWith('std.') ? `Standardraamatukogu${stdVersion ? ' ' + stdVersion : ''}` : x.libId.startsWith('imp.') ? 'Imporditud' : 'Kasutaja raamatukogu') : '']));
-    pg = t.pg; y = t.y;
+      mats.map((x, i) => [String(i + 1), x.color, x.name || '', numAuto(x.lambda), numAuto(x.mu), sdCell(d, x), numAuto(x.rho), x.libId ? (x.libId.startsWith('std.') ? `Standardraamatukogu${stdVersion ? ' ' + stdVersion : ''}` : x.libId.startsWith('imp.') ? 'Imporditud' : 'Kasutaja raamatukogu') : '']));
+    pg = t.pg; y = t.y; y = note(pg, y, 'sd = μ · d joonistatud kihi paksuse järgi; kui materjalil on sd eraldi antud (nt kile), kehtib see kihi paksusest sõltumata.');
     if ((m.vbs || []).length) {
       ({ pg, y } = ensure(pg, y, 20));
       text('Aurutõkked (joonena, soojuslikult arvestamata)', a.x, y + 2, { size: 9, bold: true }); y += 5;
@@ -450,9 +477,9 @@ export function build(opt) {
     pg3 = t.pg; y3 = t.y;
     ({ pg: pg3, y: y3 } = section(pg3, y3, 'MATERJALID'));
     t = table(pg3, y3, [{ h: 'Nr', w: 9 }, { h: '', w: 8, swatch: true }, { h: 'Materjal', w: 62 }, { h: 'Paksus, mm', w: 20, align: 'right' }, { h: 'λ, W/(m·K)', w: 21, align: 'right' }, { h: 'μ, –', w: 20, align: 'right' }, { h: 'sd, m', w: 0, align: 'right' }],
-      mats.map((x, i) => [String(i + 1), x.color, x.name || '', numAuto((f.thick || {})[x.id]), numAuto(x.lambda), numAuto(x.mu), numAuto(x.sd)])
+      mats.map((x, i) => [String(i + 1), x.color, x.name || '', numAuto((f.thick || {})[x.id]), numAuto(x.lambda), numAuto(x.mu), sdCell(d, x)])
         .concat((m.vbs || []).map(v => ['–', '#c026d3', `${v.name || 'Aurutõke'} (joon)`, '', '', '', numAuto(v.sd)])));
-    pg3 = t.pg; y3 = t.y;
+    pg3 = t.pg; y3 = t.y; y3 = note(pg3, y3, 'sd = μ · d joonistatud kihi paksuse järgi; kui materjalil on sd eraldi antud (nt kile), kehtib see kihi paksusest sõltumata.');
     note(pg3, y3, r ? `Arvutus: ${r.methodText || ''} (${r.meshText || ''}), energiabilansi viga ${num(Math.abs(r.balance), 6)} W/m. Viited: EN ISO 10211, EN ISO 6946, EN ISO 13788.` : '');
   }
 
