@@ -68,7 +68,7 @@ input[type=checkbox],input[type=radio]{accent-color:#111312;min-height:0}
     </g>
   </g>
 </symbol></svg><svg class="logo" viewBox="0 0 1024 1024" aria-label="IsoFlux2D logo"><use href="#ifxLogo"/></svg>
-    <b>IsoFlux2D</b><button class="proj" id="projLabel" title="Projekti andmed"></button><span class="detbar" id="detBar"><select id="detSel" title="Aktiivne sõlm"></select><button id="detAdd" title="Lisa uus sõlm">+</button><button id="detMgr" title="Halda sõlmi">⋯</button></span>
+    <b>IsoFlux2D</b><button id="licBadge" class="licb" title="Litsents">Tasuta</button><button class="proj" id="projLabel" title="Projekti andmed"></button><span class="detbar" id="detBar"><select id="detSel" title="Aktiivne sõlm"></select><button id="detAdd" title="Lisa uus sõlm">+</button><button id="detMgr" title="Halda sõlmi">⋯</button></span>
   </div>
   <div class="tb">
     <div class="grp"><button id="bFile" title="Fail: uus, ava, salvesta (Ctrl+O, Ctrl+S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg><span>Fail</span></button><button id="bDxf" title="Impordi DXF-joonis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>DXF</span></button><button id="bRep" title="Ekspordi aruanne (PDF)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>Aruanne</span></button></div>
@@ -157,7 +157,10 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);colo
 dialog::backdrop{background:rgb(10 12 11/.35);backdrop-filter:blur(2px)}
 dialog h3{font-size:18px}
 #startDlg{max-width:620px}
-#aboutDlg{max-width:680px}.about{max-height:min(62vh,560px);overflow:auto;font-size:13.5px;line-height:1.5;padding-right:4px}.about p{margin:0 0 10px}.about h4{margin:14px 0 6px;font-size:14px}.about ol{margin:0 0 8px;padding-left:20px}.about li{margin:0 0 7px}
+#aboutDlg{max-width:680px}
+#licDlg{max-width:520px}.lic-state{margin-top:10px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);font-size:14px}.lic-state.pro{border-color:#00b86b;background:rgb(0 184 107/.08)}
+.licb{margin-left:8px;min-height:0;padding:2px 9px;font-size:11.5px;font-weight:700;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);letter-spacing:.03em}.licb.pro{background:#0b3d27;color:#fff;border-color:#0b3d27}
+.lockbtn{opacity:.8}.about{max-height:min(62vh,560px);overflow:auto;font-size:13.5px;line-height:1.5;padding-right:4px}.about p{margin:0 0 10px}.about h4{margin:14px 0 6px;font-size:14px}.about ol{margin:0 0 8px;padding-left:20px}.about li{margin:0 0 7px}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:1000;background:#0b3d27;color:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px rgb(0 0 0/.25);font-size:14px;max-width:min(560px,calc(100% - 32px));transition:opacity .2s,transform .2s}
 #toast.on{opacity:1;transform:translate(-50%,0)}#toast.err{background:#8b1e1e}#toast small{display:block;opacity:.8;margin-top:2px;word-break:break-all}
 .st-head{display:flex;gap:14px;align-items:center;margin-bottom:16px}.st-logo{width:52px;height:52px;flex:none}
@@ -301,11 +304,20 @@ dialog textarea{width:100%;height:200px;font:12px/1.4 ui-monospace,monospace}
   <p class="note">Viirutus on joonise tingmärk – arvutust see ei mõjuta. Näha on joonisel (kui tulemuse kuva on väljas) ja aruande joonisel ning tingmärkides.</p>
   <div id="hatchGrid"></div>
 </dialog>
+<dialog id="licDlg">
+  <div class="flex" style="justify-content:space-between"><h3>Litsents</h3><button id="licClose">Sulge</button></div>
+  <div id="licState" class="lic-state"></div>
+  <p class="note" id="licWhy" style="margin:8px 0 0"></p>
+  <p style="margin:12px 0 6px;font-size:13.5px"><b>Pro</b> litsents avab: PDF-aruanded (sh Eesti liitekoha vorm), mitme sõlmega projektid ja tootjate materjalide raamatukogu. Joonestamine, arvutus ja tulemuste vaatamine on tasuta.</p>
+  <label class="lab" style="display:grid;gap:4px;margin-top:10px">Litsentsi- või sooduskood<input id="licCode" placeholder="IFX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" style="font-family:ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase"></label>
+  <div class="flex" style="margin-top:10px"><button id="licGo" class="pri">Aktiveeri</button><span class="note" id="licMsg" style="margin:0"></span></div>
+  <p class="note" style="margin-top:12px">Iga koodi saab aktiveerida ühes seadmes. Aktiveerimiseks on vaja internetiühendust, edaspidi töötab litsents ka ilma. Litsentsi ostmiseks võta ühendust: KRO BILDCONSULT OÜ.</p>
+</dialog>
 <dialog id="aboutDlg">
   <div class="st-head"><svg class="st-logo" viewBox="0 0 1024 1024"><use href="#ifxLogo"/></svg><div><h3>IsoFlux2D</h3><p class="note" id="abVer" style="margin:0"></p></div></div>
   <div class="about">
     <p>IsoFlux2D on programm ehitusdetailide kahemõõtmeliseks statsionaarseks soojusjuhtivuse ja veeauru difusiooni arvutuseks. Sellega saab hinnata külmasildu (L<sub>2D</sub>, ψ, f<sub>Rsi</sub>), pinnatemperatuure ning hallitus- ja kondensatsiooniriski. Arvutus järgib standardite EN ISO 10211, EN ISO 6946 ja EN ISO 13788 põhimõtteid.</p>
-    <p><b>Autoriõigus © 2026 KRO BILDCONSULT OÜ.</b> Programmi, selle lähtekoodi, kujunduse, logo ja dokumentatsiooni autoriõigused kuuluvad KRO BILDCONSULT OÜ-le. Programmi võib kasutada, kopeerida ja levitada MIT litsentsi tingimustel; kõik koopiad peavad sisaldama käesolevat autoriõiguse märget ja litsentsi teksti.</p>
+    <p><b>Autoriõigus © 2026 KRO BILDCONSULT OÜ.</b> Programmi, selle lähtekoodi, kujunduse, logo ja dokumentatsiooni autoriõigused kuuluvad KRO BILDCONSULT OÜ-le. Kõik õigused kaitstud. Programmi kasutamine on lubatud lõppkasutaja litsentsilepingu (EULA) alusel: tasuta versioon on kõigile tasuta, Pro funktsioonid vajavad kehtivat litsentsi- või sooduskoodi (1 kood = 1 seade). Programmi kopeerimine, levitamine, müümine, pöördprojekteerimine ja litsentsi kontrollist möödahiilimine on keelatud. Lepingule kohaldatakse Eesti õigust.</p>
     <h4>Vastutuse piiramine</h4>
     <ol>
       <li><b>Abivahend, mitte ekspertiis.</b> Programm on insenertehniline abivahend. Selle tulemused ei asenda pädeva spetsialisti hinnangut ega ole iseenesest ehitusprojekti, ekspertiisi ega nõuetele vastavuse tõendamise dokument.</li>
@@ -317,7 +329,7 @@ dialog textarea{width:100%;height:200px;font:12px/1.4 ui-monospace,monospace}
       <li><b>Nõustumine.</b> Programmi kasutades kinnitab kasutaja, et on käesolevate tingimustega tutvunud ja nõustub nendega. Kui kasutaja tingimustega ei nõustu, ei tohi ta programmi kasutada.</li>
     </ol>
     <h4>Kolmandate osapoolte komponendid</h4>
-    <p class="note">jsPDF (MIT), Delaunator (ISC), Constrainautor (ISC), Inter kirjatüüp (SIL Open Font License 1.1), Tauri (MIT / Apache-2.0). Nende komponentide autoriõigused kuuluvad nende autoritele.</p>
+    <p class="note">jsPDF (MIT), Delaunator (ISC), Constrainautor (ISC), TweetNaCl (Unlicense), Inter kirjatüüp (SIL Open Font License 1.1), Tauri (MIT / Apache-2.0). Nende komponentide autoriõigused kuuluvad nende autoritele.</p>
   </div>
   <div class="flex" style="margin-top:14px;justify-content:flex-end"><button id="abClose" class="pri">Sulge</button></div>
 </dialog>
@@ -399,6 +411,8 @@ dialog textarea{width:100%;height:200px;font:12px/1.4 ui-monospace,monospace}
 /*DXF*/
 /*FEM*/
 /*HATCH*/
+window.IFX_LIC = /*LICCFG*/;
+/*LICENSE*/
 /*MATLIB*/
 window.STD_LIB = /*STDLIB*/;
 window.APP_VERSION = '/*VERSION*/';
@@ -1000,6 +1014,44 @@ function draw() {
 function showTab(t) { for (const b of $('tabs').children) b.classList.toggle('on', b.dataset.t === t); for (const p of document.querySelectorAll('.pane')) p.classList.toggle('on', p.id === 'p-' + t); }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.t); });
 function renderSide() { if (M && M.form) setTimeout(renderEstForm, 0); $('bgInfo').textContent = M.bg && M.bg.length ? `Taustajoonisel on ${M.bg.length} joonelõiku. Tööriist „Täida“ teeb joontega piiratud alast materjalipinna.` : 'Taustajoonist pole. Impordi DXF-fail nupuga „Impordi DXF“.'; renderMats(); renderBCs(); renderSel(); renderPsi(); }
+// ---------- Litsents ----------
+let LIC = {ok: false, reason: 'none'}, DEVICE = null;
+const isPro = () => !!LIC.ok;
+const fmtDate = t => new Date(t).toLocaleDateString('et-EE');
+async function licInit() {
+  try { DEVICE = (await License.sha256hex('isoflux2d|' + await Platform.rawDeviceId())).slice(0, 40); } catch (e) { DEVICE = null; }
+  let t = null; try { t = await Platform.readData('license'); } catch (e) {}
+  LIC = DEVICE ? License.verify(t, DEVICE) : {ok: false, reason: 'device'};
+  renderLic();
+}
+function renderLic() {
+  const b = $('licBadge'); b.textContent = isPro() ? 'Pro' : 'Tasuta'; b.classList.toggle('pro', isPro());
+  b.title = isPro() ? `Pro litsents ${LIC.code}${LIC.expires ? ' – kehtib kuni ' + fmtDate(LIC.expires) : ' – tähtajatu'}` : 'Tasuta versioon – vajuta litsentsi aktiveerimiseks';
+  const st = $('licState'); st.classList.toggle('pro', isPro());
+  st.innerHTML = isPro() ? `<b>Pro litsents on aktiivne</b><br>Kood ${esc(LIC.code)} · ${LIC.expires ? 'kehtib kuni <b>' + fmtDate(LIC.expires) + '</b>' : 'tähtajatu'}`
+    : `<b>Tasuta versioon</b>${LIC.reason === 'expired' ? `<br><span class="err">Litsents ${esc(LIC.code || '')} aegus ${fmtDate(LIC.expires)}.</span>` : LIC.reason === 'device' ? '<br><span class="err">Salvestatud litsents on teise seadme oma.</span>' : ''}`;
+}
+function openLic(why) { $('licWhy').textContent = why ? `„${why}“ on Pro funktsioon.` : ''; $('licMsg').textContent = ''; renderLic(); $('licDlg').showModal(); setTimeout(() => $('licCode').focus(), 50); }
+function needPro(why) { if (isPro()) return false; openLic(why); return true; }
+const LICERR = {invalid: 'Sellist koodi ei ole.', used: 'See kood on juba teises seadmes kasutatud.', revoked: 'See kood on tühistatud.', expired: 'Selle koodi litsents on aegunud.', too_late: 'Koodi aktiveerimise tähtaeg on möödas.', bad_request: 'Vigane päring.', server: 'Serveri viga – proovi hiljem uuesti.'};
+$('licBadge').onclick = () => openLic();
+$('licClose').onclick = () => $('licDlg').close();
+$('licCode').onkeydown = e => { if (e.key === 'Enter') $('licGo').click(); };
+$('licGo').onclick = async () => {
+  const code = $('licCode').value.trim().toUpperCase(); if (!code) { $('licMsg').textContent = 'Sisesta kood.'; return; }
+  if (!DEVICE) { $('licMsg').textContent = 'Seadme tunnust ei õnnestunud lugeda.'; return; }
+  $('licGo').disabled = true; $('licMsg').textContent = 'Aktiveerin…';
+  try {
+    const res = await License.activate(code, DEVICE, await Platform.version());
+    if (!res.ok) { $('licMsg').innerHTML = `<span class="err">${esc(LICERR[res.error] || 'Aktiveerimine ebaõnnestus.')}</span>`; }
+    else {
+      const v = License.verify(res.license, DEVICE);
+      if (!v.ok) $('licMsg').innerHTML = '<span class="err">Litsentsi kontroll ebaõnnestus.</span>';
+      else { await Platform.writeData('license', res.license); LIC = v; renderLic(); renderLib && $('libDlg').open && renderLib(); $('licMsg').textContent = ''; $('licCode').value = ''; toast(`<b>✓ Pro litsents aktiveeritud</b><small>${v.expires ? 'Kehtib kuni ' + fmtDate(v.expires) : 'Tähtajatu'}</small>`); }
+    }
+  } catch (e) { $('licMsg').innerHTML = '<span class="err">Serveriga ei saanud ühendust. Kontrolli internetiühendust.</span>'; }
+  $('licGo').disabled = false;
+};
 // ---------- Kihi paksus ja sd ----------
 // kujundi paksus joonisel (mm): ristkülikul lühem külg, hulknurgal kumera katte minimaalne laius
 function shapeThick(s) {
@@ -1581,6 +1633,7 @@ function switchDetail(id) {
   persist(); renderSide(); renderDetBar(); fit();
 }
 function addDetail(copy) {
+  if (needPro('Mitme sõlmega projekt')) return;
   const n = P.details.length + 1;
   const model = copy ? JSON.parse(JSON.stringify(M)) : emptyModel(M);
   const d = {id: nid('n'), name: copy ? det().name + ' (koopia)' : 'Sõlm ' + n, model};
@@ -1633,6 +1686,7 @@ $('projLabel').onclick = () => openNew('edit');
 $('newGo').onclick = () => {
   const type = document.querySelector('input[name=nt]:checked').value;
   const info = {name: $('niName').value.trim(), address: $('niAddr').value.trim(), author: $('niAuthor').value.trim()};
+  if (type === 'project' && P.type !== 'project' && needPro('Mitme sõlmega projekt')) return;
   if (newMode === 'new') {
     const model = $('niStart').value === 'example' ? exampleModel() : emptyModel();
     setProject(makeProject(type, info, model, $('niDet').value.trim() || 'Sõlm 1'));
@@ -1674,6 +1728,7 @@ function fieldImage(r, model, view) {
     iso: view === 'phi' ? 'Jooned: φ 80 % ja 100 %; lilla – kondensatsioon' : `Isotermid iga ${fmt(step, step < 1 ? 1 : 0)} °C; ring – θsi,min`};
 }
 function openReport() {
+  if (needPro('Aruannete eksport (PDF)')) return;
   $('rpName').value = P.info.name || ''; $('rpAddr').value = P.info.address || ''; $('rpAuthor').value = P.info.author || '';
   const many = P.details.length > 1; $('rpScopeL').style.display = many ? '' : 'none';
   $('rpScope').innerHTML = `<option value="one">Aktiivne sõlm (${esc(det().name)})</option>${many ? `<option value="all">Kõik sõlmed (${P.details.length})</option>` : ''}`;
@@ -1741,7 +1796,7 @@ function renderLib() {
   if ($('libCat').options.length !== cats.length + 1) { $('libCat').innerHTML = '<option value="">Kõik kategooriad</option>' + cats.map(c => `<option>${esc(c)}</option>`).join(''); $('libCat').value = cat; $('catList').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join(''); }
   const list = all.filter(m => (!q || m.name.toLowerCase().includes(q)) && (!cat || (m.category || 'Muud') === cat) && (!src || m.source === src));
   const inProj = new Set(M.materials.map(m => m.libId).filter(Boolean));
-  $('libList').innerHTML = list.length ? list.map(m => `<div class="it" data-id="${esc(m.id)}"><span class="sw" style="background:${esc(m.color)}"></span><span class="nm">${esc(m.name)}<span class="badge ${m.source !== 'std' ? 'user' : ''}">${SRC[m.source] || ''}</span><small>${esc(m.category || '')}${m.file ? ' · ' + esc(m.file) : ''}${m.rho ? ' · ' + m.rho + ' kg/m³' : ''}${m.note ? '<br>' + esc(m.note) : ''}${m.src ? ` · <a href="${esc(m.src)}" target="_blank" rel="noopener">allikas</a>` : ''}</small></span><span class="num">λ ${m.lambda ?? '–'}</span><span class="num mu">${m.mu != null ? 'μ ' + (m.mu >= 1e5 ? m.mu.toExponential(0) : m.mu) : ''}${m.sd != null ? '<br>sd ' + m.sd + ' m' : ''}</span><span class="acts"><button data-add class="${inProj.has(m.id) ? '' : 'pri'}">${inProj.has(m.id) ? 'Projektis' : 'Lisa projekti'}</button>${m.source !== 'std' ? '<button data-rm title="Eemalda raamatukogust">×</button>' : ''}</span></div>`).join('') : '<p class="note">Ühtegi materjali ei leitud.</p>';
+  $('libList').innerHTML = list.length ? list.map(m => `<div class="it" data-id="${esc(m.id)}"><span class="sw" style="background:${esc(m.color)}"></span><span class="nm">${esc(m.name)}<span class="badge ${m.source !== 'std' ? 'user' : ''}">${SRC[m.source] || ''}</span><small>${esc(m.category || '')}${m.file ? ' · ' + esc(m.file) : ''}${m.rho ? ' · ' + m.rho + ' kg/m³' : ''}${m.note ? '<br>' + esc(m.note) : ''}${m.src ? ` · <a href="${esc(m.src)}" target="_blank" rel="noopener">allikas</a>` : ''}</small></span><span class="num">λ ${m.lambda ?? '–'}</span><span class="num mu">${m.mu != null ? 'μ ' + (m.mu >= 1e5 ? m.mu.toExponential(0) : m.mu) : ''}${m.sd != null ? '<br>sd ' + m.sd + ' m' : ''}</span><span class="acts"><button data-add class="${inProj.has(m.id) ? '' : /^Tooted/.test(m.category || '') && !isPro() ? 'lockbtn' : 'pri'}">${inProj.has(m.id) ? 'Projektis' : /^Tooted/.test(m.category || '') && !isPro() ? '🔒 Pro' : 'Lisa projekti'}</button>${m.source !== 'std' ? '<button data-rm title="Eemalda raamatukogust">×</button>' : ''}</span></div>`).join('') : '<p class="note">Ühtegi materjali ei leitud.</p>';
   $('libInfo').textContent = `Standardraamatukogu versioon ${lib.stdVersion} · kokku ${all.length} materjali, neist sinu omad ${all.filter(m => m.source !== 'std').length}. ${lib.stdNote || ''}`;
 }
 $('openLib').onclick = () => { renderLib(); $('libMsg').textContent = ''; $('libDlg').showModal(); };
@@ -1750,6 +1805,7 @@ $('libQ').oninput = renderLib; $('libCat').onchange = renderLib; $('libSrc').onc
 $('libList').addEventListener('click', async e => {
   const row = e.target.closest('.it'); if (!row) return; const m = lib.all().find(x => x.id === row.dataset.id); if (!m) return;
   if (e.target.matches('[data-add]')) {
+    if (/^Tooted/.test(m.category || '') && needPro('Tootjate materjalide raamatukogu')) return;
     const ex = M.materials.find(x => x.libId === m.id);
     if (ex) { activeMat = ex.id; renderSide(); renderLib(); return; }
     commit(); const id = nid('m'); if (!(m.lambda > 0)) flash(`${m.name}: λ puudub – sisesta see materjalide tabelis.`); M.materials.push({id, libId: m.id, ...(m.src ? {src: m.src} : {}), ...(m.hatch ? {hatch: m.hatch} : {}), name: m.name, lambda: m.lambda ?? null, mu: m.mu ?? null, ...(m.sd != null ? {sd: m.sd} : {}), ...(m.rho != null ? {rho: m.rho} : {}), color: m.color}); activeMat = id; changed(); renderLib();
@@ -1811,7 +1867,7 @@ async function appUpdate(manual) {
 $('dUpd').onclick = () => appUpdate(true);
 
 // ---------- Start ----------
-load(); renderSide(); setTool('rect'); renderDetBar(); setTitle(); openStart();
+load(); renderSide(); setTool('rect'); renderDetBar(); setTitle(); openStart(); licInit();
 (async () => {
   await lib.load();
   $('verTxt').textContent = `IsoFlux2D ${await Platform.version()}${Platform.isDesktop ? '' : ' (veebiversioon)'} · materjalide raamatukogu ${lib.stdVersion}`;

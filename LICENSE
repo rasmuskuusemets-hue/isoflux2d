@@ -1,21 +1,53 @@
-MIT License
+IsoFlux2D LÕPPKASUTAJA LITSENTSILEPING (EULA)
+Kehtib IsoFlux2D versioonidele alates 0.5.0.
 
-Copyright (c) 2026 KRO BILDCONSULT OÜ
+Autoriõigus © 2026 KRO BILDCONSULT OÜ. Kõik õigused kaitstud.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. Omand. IsoFlux2D (edaspidi „programm“), sealhulgas selle lähtekood, täitmisfailid,
+   kujundus, logo, materjalide raamatukogu ja dokumentatsioon, on KRO BILDCONSULT OÜ
+   (edaspidi „litsentsiandja“) omand. Programmi ei müüda, vaid selle kasutamiseks
+   antakse lihtlitsents käesolevate tingimuste kohaselt.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+2. Tasuta versioon. Litsentsiandja lubab programmi tasuta versiooni (ilma litsentsikoodita)
+   kasutada tasuta, sh äriliselt, käesolevate tingimuste kohaselt.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+3. Pro litsents. Pro funktsioonide kasutamiseks on vaja kehtivat litsentsi- või sooduskoodi.
+   Iga kood on mittevõõrandatav ja mitteainuõiguslik ning seda saab aktiveerida üksnes ühes
+   seadmes, kui koodi juures ei ole märgitud teisiti. Koodi kehtivusaeg määratakse koodi
+   väljastamisel. Litsentsiandja võib koodi tühistada, kui seda kasutatakse vastuolus
+   käesolevate tingimustega.
+
+4. Keelud. Kasutaja ei tohi: (a) programmi ega selle osi kopeerida, levitada, müüa,
+   rentida, välja laenutada ega kolmandatele isikutele kättesaadavaks teha, välja arvatud
+   litsentsiandja ametlik paigaldusfail tasuta kasutamiseks; (b) programmi dekompileerida,
+   pöördprojekteerida ega muuta, välja arvatud seadusega sõnaselgelt lubatud ulatuses;
+   (c) litsentsi kontrolli ega muid kaitsemeetmeid eemaldada, mööda minna ega mõjutada;
+   (d) litsentsikoode jagada, edasi müüa ega avalikustada.
+
+5. Garantii puudumine. Programm antakse „nagu on“, ilma mis tahes otsese või kaudse
+   garantiita, sh õigsuse, täpsuse, konkreetseks otstarbeks sobivuse ja vigadeta toimimise
+   garantiita. Arvutustulemused on ligikaudsed ning nende kontrollimise ja kasutamise eest
+   vastutab kasutaja. Täielik vastutuse piiramise tekst on programmis (menüü „Programmist“)
+   ja on käesoleva lepingu lahutamatu osa.
+
+6. Vastutuse piiramine. Kohaldatava õigusega lubatud ulatuses ei vastuta litsentsiandja
+   mis tahes otsese ega kaudse kahju eest, mis tuleneb programmi kasutamisest või
+   kasutamise võimatusest. Kui vastutust ei saa välistada, piirdub see kasutaja poolt
+   viimase 12 kuu jooksul litsentsi eest tasutud summaga. Vastutust ei piirata ulatuses,
+   milles seda ei ole seaduse järgi lubatud piirata.
+
+7. Lõppemine. Litsents lõpeb automaatselt, kui kasutaja rikub käesolevaid tingimusi.
+   Lõppemisel peab kasutaja programmi kasutamise lõpetama.
+
+8. Kolmandate osapoolte komponendid. Programm sisaldab komponente, mille suhtes kehtivad
+   nende autorite litsentsid: jsPDF (MIT), Delaunator (ISC), Constrainautor (ISC),
+   TweetNaCl (Unlicense), Inter kirjatüüp (SIL Open Font License 1.1), Tauri (MIT/Apache-2.0).
+
+9. Kohaldatav õigus. Lepingule kohaldatakse Eesti Vabariigi õigust. Vaidlused lahendatakse
+   läbirääkimiste teel, kokkuleppe mittesaavutamisel Harju Maakohtus. Tarbija õigusi, mida
+   ei saa lepinguga piirata, käesolev leping ei mõjuta.
+
+10. Nõustumine. Programmi paigaldades, aktiveerides või kasutades kinnitab kasutaja, et on
+    käesolevate tingimustega tutvunud ja nõustub nendega.
+
+Märkus: programmi varasemad versioonid kuni 0.4.2 (k.a) avaldati MIT litsentsi alusel.

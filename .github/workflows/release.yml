@@ -1,5 +1,6 @@
-# Ehitab paigaldusfailid (Windows, macOS, Linux) ja avaldab GitHubi väljalaske koos
-# automaatuuenduse failiga latest.json. Käivitub, kui kood lükatakse harusse `release`
+# Ehitab Windowsi paigaldusfailid ja avaldab väljalaske koos automaatuuenduse failiga latest.json.
+# Kui saladus RELEASES_TOKEN on olemas, avaldatakse väljalase avalikus repos isoflux2d-releases
+# (lähtekoodi repo võib siis olla privaatne); muidu samas repos. Käivitub, kui kood lükatakse harusse `release`
 # (või sildiga v1.2.3, või käsitsi Actions lehelt). Silt v<versioon> luuakse ise.
 name: Väljalase
 
@@ -20,13 +21,9 @@ jobs:
         include:
           - platform: windows-latest
             args: ''
-          - platform: macos-latest
-            args: '--target aarch64-apple-darwin'
-          - platform: macos-latest
-            args: '--target x86_64-apple-darwin'
-          - platform: ubuntu-22.04
-            args: ''
     runs-on: ${{ matrix.platform }}
+    env:
+      HAS_RELEASES_REPO: ${{ secrets.RELEASES_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -54,10 +51,13 @@ jobs:
 
       - uses: tauri-apps/tauri-action@v0
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.RELEASES_TOKEN || secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
+          owner: ${{ github.repository_owner }}
+          repo: ${{ secrets.RELEASES_TOKEN && 'isoflux2d-releases' || github.event.repository.name }}
+          releaseCommitish: ${{ secrets.RELEASES_TOKEN && 'main' || github.sha }}
           tagName: v__VERSION__
           releaseName: 'IsoFlux2D v__VERSION__'
           releaseBody: 'Lae alla oma operatsioonisüsteemile sobiv paigaldusfail. Juba paigaldatud programm pakub uuendust ise.'
@@ -65,3 +65,15 @@ jobs:
           prerelease: false
           includeUpdaterJson: true
           args: ${{ matrix.args }}
+
+      - name: Materjalide raamatukogu avalikku repo (raamatukogu uuendused)
+        if: env.HAS_RELEASES_REPO == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          R=${{ github.repository_owner }}/isoflux2d-releases
+          SHA=$(gh api "repos/$R/contents/materials.json" --jq .sha 2>/dev/null || true)
+          CONTENT=$(base64 -w0 src/materials.json 2>/dev/null || base64 src/materials.json | tr -d '\n')
+          if [ -n "$SHA" ]; then gh api -X PUT "repos/$R/contents/materials.json" -f message="Materjalide raamatukogu" -f content="$CONTENT" -f sha="$SHA";
+          else gh api -X PUT "repos/$R/contents/materials.json" -f message="Materjalide raamatukogu" -f content="$CONTENT"; fi

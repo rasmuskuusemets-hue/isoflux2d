@@ -109,4 +109,24 @@ MIT. Kui lisad hiljem DWG-toe LibreDWG teegiga, muutub litsents GPL-iks.
 
 ## Autoriõigus ja vastutus
 
-© 2026 KRO BILDCONSULT OÜ. Levitatakse MIT litsentsi alusel (vt LICENSE). Programm antakse „nagu on“, ilma garantiita; tulemused on ligikaudsed ja nende kasutamise eest vastutab kasutaja. Täielik tekst: programmis menüü „Programmist“ (ⓘ).
+© 2026 KRO BILDCONSULT OÜ. Kõik õigused kaitstud; kasutamine lõppkasutaja litsentsilepingu alusel (vt LICENSE). Versioonid kuni 0.4.2 avaldati MIT litsentsiga. Programm antakse „nagu on“, ilma garantiita; tulemused on ligikaudsed ja nende kasutamise eest vastutab kasutaja. Täielik tekst: programmis menüü „Programmist“ (ⓘ).
+
+## Litsentsid (KRO BILDCONSULT OÜ haldus)
+
+Litsentsiserver: Supabase'i projekt „rasmus.kuusemets@gmail.com's Project“, tabelid `ifx_licenses` ja `ifx_activations`, funktsioon `ifx-license`.
+
+Uute koodide loomine (Supabase → SQL Editor):
+
+```sql
+-- 10 sooduskoodi, kehtivad 90 päeva aktiveerimisest, 1 seade
+select * from public.ifx_new_codes(10, 90, 'sooduskood');
+-- tasuline aastalitsents kliendile
+select * from public.ifx_new_codes(1, 365, 'aastalitsents', 'Klient OÜ');
+-- tähtajatu litsents
+select * from public.ifx_new_codes(1, null, 'tähtajatu', 'Klient OÜ');
+-- koodi tühistamine / aktiveerimiste vaatamine
+update public.ifx_licenses set revoked = true where code = 'IFX-....';
+select * from public.ifx_activations order by activated_at desc;
+-- seadme vahetus: kustuta vana aktiveerimine, siis saab sama koodi uues seadmes aktiveerida
+delete from public.ifx_activations where code = 'IFX-....';
+```

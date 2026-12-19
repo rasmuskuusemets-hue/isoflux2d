@@ -1,3 +1,5 @@
 {
-  "libraryUpdateUrl": "https://raw.githubusercontent.com/rasmuskuusemets-hue/isoflux2d/main/src/materials.json"
+  "libraryUpdateUrl": "https://raw.githubusercontent.com/rasmuskuusemets-hue/isoflux2d-releases/main/materials.json",
+  "licenseUrl": "https://mrnnihnyccasifwdwbel.supabase.co/functions/v1/ifx-license",
+  "licensePublicKey": "p8h34G6/QXYW9LrOFcmKjSA3TlDsMJrFveMzTAj5WtI="
 }

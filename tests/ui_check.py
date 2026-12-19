@@ -1,6 +1,8 @@
 # Brauseritest ehitatud failile dist/index.html (Playwright)
 import asyncio, os, sys
 from playwright.async_api import async_playwright
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pro_license import goto_pro
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 THERM = '<Materials><Material><Name>Termokatkestus X</Name><Conductivity>0.3</Conductivity><Color>0x404040</Color></Material><Material><Name>Puitkiud Y</Name><Conductivity>0.042</Conductivity></Material></Materials>'
 async def main():
@@ -8,7 +10,7 @@ async def main():
         b = await p.chromium.launch(); errs = []
         pg = await b.new_page(viewport={'width': 1300, 'height': 850}, accept_downloads=True)
         pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.goto('file://' + ROOT + '/dist/index.html'); await pg.evaluate("document.getElementById('stEx').click()"); await pg.wait_for_timeout(600)
+        await goto_pro(pg, 'file://' + ROOT + '/dist/index.html'); await pg.evaluate("document.getElementById('stEx').click()"); await pg.wait_for_timeout(600)
         print('fonts', await pg.evaluate("document.fonts.check('16px Inter') && document.fonts.check('700 20px \"Space Grotesk\"')"))
         await pg.click('#openLib'); await pg.wait_for_timeout(200)
         print('lib items', await pg.locator('#libList .it').count(), '|', (await pg.inner_text('#libInfo'))[:70])

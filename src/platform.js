@@ -4,6 +4,7 @@ import { readTextFile, writeTextFile, writeFile, mkdir, exists, BaseDirectory } 
 import { check } from '@tauri-apps/plugin-updater';
 import { relaunch } from '@tauri-apps/plugin-process';
 import { getVersion } from '@tauri-apps/api/app';
+import { invoke } from '@tauri-apps/api/core';
 
 const isDesktop = typeof window !== 'undefined' && !!window.__TAURI_INTERNALS__;
 
@@ -12,6 +13,12 @@ function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e
 
 const Platform = {
   isDesktop,
+  async rawDeviceId() {
+    if (isDesktop) { try { const id = await invoke('device_id'); if (id) return 'm:' + id; } catch (e) { console.warn('device_id', e); } }
+    let id = null; try { id = localStorage.getItem('isoflux2d.device'); } catch (e) {}
+    if (!id) { id = 'w:' + [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); try { localStorage.setItem('isoflux2d.device', id); } catch (e) {} }
+    return id;
+  },
   async version() { return isDesktop ? await getVersion() : (window.APP_VERSION || 'veeb'); },
 
   // Püsiv andmehoidla (kasutaja raamatukogu, seaded). Töölaual: rakenduse andmekaust.

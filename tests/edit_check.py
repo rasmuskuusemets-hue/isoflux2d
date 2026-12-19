@@ -1,13 +1,15 @@
 # Nurkpunktide muutmine ja aurutõkke joon (Playwright)
 import asyncio, os
 from playwright.async_api import async_playwright
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pro_license import goto_pro
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); errs = []
         pg = await b.new_page(viewport={'width': 1300, 'height': 850})
         pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.goto('file://' + ROOT + '/dist/index.html'); await pg.evaluate("document.getElementById('stEx').click()"); await pg.wait_for_timeout(700)
+        await goto_pro(pg, 'file://' + ROOT + '/dist/index.html'); await pg.evaluate("document.getElementById('stEx').click()"); await pg.wait_for_timeout(700)
         box = await pg.locator('#cv').bounding_box()
         S = lambda x, y: pg.evaluate(f"__app.toS({x},{y})")
         M = lambda js: pg.evaluate(js)
