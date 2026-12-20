@@ -211,11 +211,11 @@ dialog textarea{width:100%;height:200px;font:12px/1.4 ui-monospace,monospace}
       <h3>Joonestamine</h3>
       <div class="grid2">
         <label>Haaramisvõrk, mm<input type="number" id="snap" value="10" min="0.5" step="0.5"></label>
-        <label>Arvutusmeetod<select id="method"><option value="fem">Kolmnurkvõrk (FEM)</option><option value="fvm">Ruutvõrk</option></select></label>
+        <label>Arvutusmeetod<select id="method"><option value="fem">Kolmnurkvõrk (FEM) – valideeritud EN ISO 10211</option><option value="fvm">Ruutvõrk – ainult kontrolliks</option></select></label>
         <label id="qualL">Täpsus<select id="quality"><option value="normal">Normaalne</option><option value="fine" selected>Täpne</option><option value="ultra">Väga täpne</option></select></label>
         <label id="meshHL" style="display:none">Ruutvõrgu samm, mm<input type="number" id="meshH" placeholder="automaatne" min="0.25" step="0.25"></label>
       </div>
-      <p class="note">Kolmnurkvõrk järgib materjalide piire täpselt ning tiheneb nurkades, õhukestes kihtides ja arvutuse käigus kohtades, kus viga on suurim (nagu THERMis). Ruutvõrk jääb kontrolliks.</p>
+      <p class="note">Kolmnurkvõrk järgib materjalide piire täpselt ning tiheneb nurkades, õhukestes kihtides ja arvutuse käigus kohtades, kus viga on suurim (nagu THERMis). Kolmnurkvõrgu meetod on kontrollitud EN ISO 10211:2017 2D-valideerimisjuhtumitega 1 ja 2 (temperatuurid ±0,1 K, soojusvoog ±0,1 W/m). Ruutvõrk ei vasta neile nõuetele õhukeste kihtide (nt 1,5 mm alumiinium) korral ja on mõeldud vaid kontrolliks.</p>
       <h3>Taustajoonis</h3>
       <p class="note" style="margin:0 0 8px" id="bgInfo">Taustajoonist pole. Impordi DXF-fail nupuga „Impordi DXF“.</p>
       <div class="flex"><label class="flex"><input type="checkbox" id="bgShow" checked style="min-height:0"><span>Näita</span></label><button id="bgClear">Kustuta taustajoonis</button></div>
@@ -1392,11 +1392,11 @@ function femSolve(model, o, mesh) {
   return {method: 'fem', fem: f, grid: G, T: ras.fields[0], matIdx: ras.matIdx, perBC: f.perBC, Ti: f.Ti, Te: f.Te, Qin: f.Qin, L2D: f.L2D, balance: f.balance, droppedArea: f.droppedArea,
     Tsi_min: f.Tsi_min, minAt: f.minAt, fRsi: f.fRsi, Tmin: f.Tmin, Tmax: f.Tmax, iterations: f.iterations, matMin,
     meshText: `${f.nN} sõlme, ${f.nT} kolmnurka${f.history && f.history.length > 1 ? `, ${f.history.length - 1} adaptiivset tihendamist` : ''}`,
-    methodText: 'Lõplike elementide meetod (lineaarsed kolmnurkelemendid), adaptiivne kolmnurkvõrk, kaasgradientmeetod',
+    methodText: 'Lõplike elementide meetod (lineaarsed kolmnurkelemendid), adaptiivne kolmnurkvõrk; vastab EN ISO 10211:2017 2D-valideerimisjuhtumitele 1 ja 2',
     sample: (x, y) => { const q = ip(x, y); return q ? {T: q.v, mat: q.mat} : null; }};
 }
 function solveAny(model, o, ref) {
-  if (o.method === 'fvm') { const r = solve(model, {h: ref ? ref.grid.h : o.h}); r.method = 'fvm'; r.methodText = 'Lõplike mahtude meetod ruutvõrgul, kaasgradientmeetod (Jacobi eeltingimus)'; r.meshText = `${r.grid.nx} × ${r.grid.ny} rakku, samm ${fmt(r.grid.h, 2)} mm`; return r; }
+  if (o.method === 'fvm') { const r = solve(model, {h: ref ? ref.grid.h : o.h}); r.method = 'fvm'; r.methodText = 'Lõplike mahtude meetod ruutvõrgul (kontrollarvutus, ei ole valideeritud EN ISO 10211 järgi)'; r.meshText = `${r.grid.nx} × ${r.grid.ny} rakku, samm ${fmt(r.grid.h, 2)} mm`; return r; }
   return femSolve(model, o, ref ? ref.fem.mesh : null);
 }
 function compute(model, o) {
