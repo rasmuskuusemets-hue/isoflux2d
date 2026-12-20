@@ -1,6 +1,6 @@
 [package]
 name = "isoflux2d"
-version = "0.5.1"
+version = "0.5.2"
 description = "IsoFlux2D – soojussildade ja niiskuse arvutus"
 edition = "2021"
 

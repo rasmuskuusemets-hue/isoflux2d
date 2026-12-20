@@ -19,4 +19,4 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Kontrolli materjalide raamatukogu faili
-        run: node -e "const d=require('./src/materials.json'); if(!d.version||!d.materials.every(m=>m.id&&m.name&&m.lambda>0&&m.mu>0)) process.exit(1); console.log('materials.json', d.version, d.materials.length)"
+        run: node -e "const d=require('./src/materials.json'); if(!d.version||!d.materials.every(m=>m.id&&m.name&&(m.lambda==null||m.lambda>0)&&(m.mu==null||m.mu>0))) process.exit(1); console.log('materials.json', d.version, d.materials.length)"

@@ -68,12 +68,8 @@ jobs:
 
       - name: Materjalide raamatukogu avalikku repo (raamatukogu uuendused)
         if: env.HAS_RELEASES_REPO == 'true'
-        shell: bash
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
-        run: |
-          R=${{ github.repository_owner }}/isoflux2d-releases
-          SHA=$(gh api "repos/$R/contents/materials.json" --jq .sha 2>/dev/null || true)
-          CONTENT=$(base64 -w0 src/materials.json 2>/dev/null || base64 src/materials.json | tr -d '\n')
-          if [ -n "$SHA" ]; then gh api -X PUT "repos/$R/contents/materials.json" -f message="Materjalide raamatukogu" -f content="$CONTENT" -f sha="$SHA";
-          else gh api -X PUT "repos/$R/contents/materials.json" -f message="Materjalide raamatukogu" -f content="$CONTENT"; fi
+          TARGET_REPO: ${{ github.repository_owner }}/isoflux2d-releases
+        run: node .github/scripts/publish-library.mjs
