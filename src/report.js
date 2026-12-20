@@ -13,14 +13,14 @@ const GREY = [110, 116, 112];
 const isNum = v => v !== null && v !== undefined && v !== '' && Number.isFinite(+v);
 function num(v, d = 2) {
   if (!isNum(v)) return '';
-  return (+v).toLocaleString('et-EE', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: true }).replace(/ /g, ' ');
+  return (+v).toLocaleString(LOC(), { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: true }).replace(/ /g, ' ');
 }
 function numAuto(v) { // sisestatud väärtus nii nagu see on (ilma ümardamata), koma kümnendmärgiks
   if (!isNum(v)) return '';
   const s = String(Number((+v).toPrecision(6)));
-  if (/e/i.test(s)) return (+v).toLocaleString('et-EE', { useGrouping: true }).replace(/ /g, ' ');
+  if (/e/i.test(s)) return (+v).toLocaleString(LOC(), { useGrouping: true }).replace(/ /g, ' ');
   const [a, b] = s.split('.');
-  return (+a).toLocaleString('et-EE').replace(/ /g, ' ') + (b ? ',' + b : '');
+  return (+a).toLocaleString(LOC()).replace(/ /g, ' ') + (b ? (LOC() === 'et-EE' ? ',' : '.') + b : '');
 }
 const hex = c => { const m = /^#?([0-9a-f]{6})$/i.exec(String(c || '').trim()); if (!m) return [200, 200, 200]; const n = parseInt(m[1], 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 const dateEt = d => `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
@@ -39,6 +39,10 @@ function interiorPoint(poly) {
 }
 
 // Kas detail mahub A4 lehele antud mõõtkavas (püst- või rõhtpaigutus)?
+// Tõlge: aruande tekstid tõlgitakse UI keelde (window.I18N); Eesti vorm jääb alati eesti keelde.
+let NOTR = false;
+const TR = s => (NOTR || !(typeof window !== 'undefined' && window.I18N)) ? s : window.I18N.tr(s);
+const LOC = () => (NOTR || !(typeof window !== 'undefined' && window.I18N)) ? 'et-EE' : window.I18N.locale;
 export function fits(m, scale) {
   let b = [Infinity, Infinity, -Infinity, -Infinity];
   const add = p => { b[0] = Math.min(b[0], p[0]); b[1] = Math.min(b[1], p[1]); b[2] = Math.max(b[2], p[0]); b[3] = Math.max(b[3], p[1]); };
@@ -60,7 +64,7 @@ export function build(opt) {
       doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: orient, compress: true });
       doc.addFileToVFS('Inter-Regular.ttf', fontReg); doc.addFont('Inter-Regular.ttf', FR, 'normal');
       doc.addFileToVFS('Inter-Bold.ttf', fontBold); doc.addFont('Inter-Bold.ttf', FR, 'bold');
-      doc.setProperties({ title: `${info.name || 'IsoFlux2D'} – aruanne`, author: info.author || '', creator: `${app.name} ${app.version}` });
+      doc.setProperties({ title: TR(`${info.name || 'IsoFlux2D'} – aruanne`), author: info.author || '', creator: `${app.name} ${app.version}` });
     } else doc.addPage('a4', orient);
     const W = orient === 'landscape' ? 297 : 210, H = orient === 'landscape' ? 210 : 297;
     const pg = { W, H, orient, ...meta };
@@ -73,6 +77,7 @@ export function build(opt) {
   function font(size, bold, color = [0, 0, 0]) { doc.setFont(FR, bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(...color); }
   function text(s, x, y, o = {}) {
     font(o.size || 9, o.bold, o.color);
+    s = Array.isArray(s) ? s.map(TR) : TR(String(s));
     const lines = Array.isArray(s) ? s : o.maxW ? doc.splitTextToSize(String(s), o.maxW) : String(s).split('\n');
     doc.text(lines, x, y, { align: o.align || 'left', baseline: o.baseline || 'alphabetic', lineHeightFactor: 1.25 });
     return lines.length * (o.size || 9) * 0.3528 * 1.25;
@@ -90,7 +95,7 @@ export function build(opt) {
     const ws = cols.map((c, i) => i === cols.length - 1 ? total - fixed : c.w);
     const pad = 1.4, lh = fs * 0.3528 * 1.25;
     const drawHead = () => {
-      font(fs, true); const hl = cols.map((c, i) => doc.splitTextToSize(c.h, ws[i] - 2 * pad));
+      font(fs, true); const hl = cols.map((c, i) => doc.splitTextToSize(TR(c.h), ws[i] - 2 * pad));
       const hh = Math.max(...hl.map(l => l.length)) * lh + 2 * pad;
       doc.setFillColor(236, 240, 238); doc.rect(x0, y, total, hh, 'F');
       let x = x0; hl.forEach((l, i) => { text(l, cols[i].align === 'right' ? x + ws[i] - pad : x + pad, y + pad + lh * 0.8, { size: fs, bold: true, align: cols[i].align === 'right' ? 'right' : 'left' }); x += ws[i]; });
@@ -100,7 +105,7 @@ export function build(opt) {
     drawHead();
     for (const row of rows) {
       font(fs, false);
-      const cl = row.map((v, i) => cols[i].swatch || v == null || v === '' ? [] : doc.splitTextToSize(String(v), ws[i] - 2 * pad));
+      const cl = row.map((v, i) => cols[i].swatch || v == null || v === '' ? [] : doc.splitTextToSize(TR(String(v)), ws[i] - 2 * pad));
       const rh = Math.max(1, ...cl.map(l => l.length)) * lh + 2 * pad;
       if (y + rh > a.bottom) { pg = newPage(pg.orient, { ...pg, content: pg.content }); y = area(pg).y + 4; drawHead(); }
       let x = x0;
@@ -126,7 +131,7 @@ export function build(opt) {
     const c1 = x0 + w * 0.42, c2 = x0 + w * 0.72, c3 = x0 + w * 0.86;
     doc.line(x0, y0 + rh, x1, y0 + rh); doc.line(x0, y0 + 2 * rh, x1, y0 + 2 * rh);
     doc.line(c1, y0, c1, y1); doc.line(c2, y0, c2, y1); doc.line(c3, y0 + 2 * rh, c3, y1);
-    const cell = (lab, val, x, y, cw, bold) => { text(lab, x + 1.5, y + 3, { size: 5.5, color: GREY }); if (val) { let sz = bold ? 8.5 : 7.5; font(sz, bold); while (sz > 5.5 && doc.getTextWidth(String(val)) > cw - 3) { sz -= 0.5; font(sz, bold); } text(String(val), x + 1.5, y + 7.2, { size: sz, bold }); } };
+    const cell = (lab, val, x, y, cw, bold) => { text(lab, x + 1.5, y + 3, { size: 5.5, color: GREY }); if (val) { val = TR(String(val)); let sz = bold ? 8.5 : 7.5; font(sz, bold); while (sz > 5.5 && doc.getTextWidth(String(val)) > cw - 3) { sz -= 0.5; font(sz, bold); } text(String(val), x + 1.5, y + 7.2, { size: sz, bold }); } };
     cell('Projekti nimi', info.name, x0, y0, c1 - x0, true);
     cell('Projekti aadress', info.address, x0, y0 + rh, c1 - x0);
     cell('Koostaja', info.author, x0, y0 + 2 * rh, c1 - x0);
@@ -360,6 +365,7 @@ export function build(opt) {
     ({ pg, y } = ensure(pg, y, 30));
     text('Arvutuse parameetrid', a.x, y + 2, { size: 9, bold: true }); y += 5;
     t = table(pg, y, [{ h: 'Parameeter', w: 68 }, { h: 'Väärtus', w: 0 }], [
+      ['Riigiprofiil (standardid ja nõuded)', opt.profile ? opt.profile.name : ''],
       ['Meetod', r ? (r.methodText || '') : ''],
       ['Arvutusvõrk', r ? (r.meshText || '') : ''],
       ['Iteratsioone / energiabilansi viga', r ? `${r.iterations} / ${num(Math.abs(r.balance), 6)} W/m` : ''],
@@ -497,6 +503,7 @@ export function build(opt) {
     note(t.pg, t.y, 'Iga sõlme kohta järgnevad detaili joonis, arvutustulemused ja lähteandmed.');
   }
 
+  NOTR = opt.format === 'est';
   if (opt.format === 'est') { for (const d of details) estPages(d); }
   else {
     if (details.length > 1) summaryPage();

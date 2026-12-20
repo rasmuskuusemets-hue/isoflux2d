@@ -5,6 +5,8 @@ const seed = createHash('sha256').update('isoflux2d-test-key').digest();
 const kp = nacl.sign.keyPair.fromSeed(new Uint8Array(seed));
 const b64 = u => Buffer.from(u).toString('base64'), b64url = u => b64(u).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const device = createHash('sha256').update('isoflux2d|w:testdevice').digest('hex').slice(0, 40);
-const pb = Buffer.from(JSON.stringify({ v: 1, c: 'IFX-TEST-TEST-TEST', d: device, p: 'pro', e: null, i: Date.now() }));
+// valikuline argument: riigid komaga, nt `node tests/test_license.mjs FI` → litsents ilma Eestita (riigikontrolli test)
+const r = process.argv[2] ? process.argv[2].split(',') : undefined;
+const pb = Buffer.from(JSON.stringify({ v: 1, c: 'IFX-TEST-TEST-TEST', d: device, p: 'pro', e: null, i: Date.now(), ...(r ? { r } : {}) }));
 const sig = nacl.sign.detached(new Uint8Array(pb), kp.secretKey);
 console.log(JSON.stringify({ pub: b64(kp.publicKey), license: b64url(pb) + '.' + b64url(sig) }));

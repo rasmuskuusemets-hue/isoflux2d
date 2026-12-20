@@ -129,4 +129,15 @@ update public.ifx_licenses set revoked = true where code = 'IFX-....';
 select * from public.ifx_activations order by activated_at desc;
 -- seadme vahetus: kustuta vana aktiveerimine, siis saab sama koodi uues seadmes aktiveerida
 delete from public.ifx_activations where code = 'IFX-....';
+-- riigiprofiilid (vaikimisi '{EE}'): kood koos Soome profiiliga / lisariik olemasolevale koodile
+select * from public.ifx_new_codes(1, 365, 'aastalitsents', 'Klient OÜ', 1, '{EE,FI}');
+update public.ifx_licenses set countries = array_append(countries, 'FI') where code = 'IFX-....';
 ```
+
+Lisariik jõuab kliendi programmi, kui ta vajutab litsentsiaknas „Värskenda litsentsi“ (sama kood aktiveeritakse samas seadmes uuesti).
+
+## Keeled ja riigiprofiilid
+
+- Keelefailid: `src/i18n/<keel>.json` – võti on eestikeelne tekst, väärtus tõlge; `{}` tähistab muutuvat osa. Uus keel: lisa fail ja kirje `LANGS` massiivi failis `src/i18n.mjs`. Keel valitakse avaekraanil.
+- Riigiprofiilid: `src/profiles.mjs` – vaikimisi piirtingimused, f<sub>Rsi</sub> nõue, R<sub>si</sub> kondensatsiooni kontrolliks ja aruandevormid. Uue riigi väärtused peab enne avaldamist üle kontrollima selle riigi ehitusfüüsika spetsialist.
+- Iga projekt salvestab oma riigi (`country`); Pro funktsioonid nõuavad, et projekti riik oleks litsentsis.

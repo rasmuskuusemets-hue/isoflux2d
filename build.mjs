@@ -9,6 +9,8 @@ const libUrl = process.env.LIB_URL || cfg.libraryUpdateUrl || '';
 const platform = await build({ entryPoints: ['src/platform.js'], bundle: true, format: 'iife', minify: true, write: false, target: 'es2020' });
 const hatch = await build({ entryPoints: ['src/hatch.mjs'], bundle: true, format: 'iife', minify: true, write: false, target: 'es2020' });
 const licb = await build({ entryPoints: ['src/license.mjs'], bundle: true, format: 'iife', minify: true, write: false, target: 'es2020' });
+const i18n = await build({ entryPoints: ['src/i18n.mjs'], bundle: true, format: 'iife', minify: true, write: false, target: 'es2020' });
+const prof = await build({ entryPoints: ['src/profiles.mjs'], bundle: true, format: 'iife', minify: true, write: false, target: 'es2020' });
 const fem = await build({ entryPoints: ['src/fem.mjs'], bundle: true, format: 'iife', minify: true, write: false, target: 'es2020' });
 const report = await build({ entryPoints: ['src/report.js'], bundle: true, format: 'iife', minify: true, write: false, target: 'es2020', loader: { '.ttf': 'base64' }, external: ['html2canvas', 'dompurify', 'canvg'] });
 
@@ -34,6 +36,8 @@ const parts = {
   '/*DXF*/': readFileSync('src/dxf.js', 'utf8'),
   '/*FEM*/': fem.outputFiles[0].text,
   '/*HATCH*/': hatch.outputFiles[0].text,
+  '/*I18N*/': i18n.outputFiles[0].text,
+  '/*PROFILES*/': prof.outputFiles[0].text,
   '/*LICENSE*/': licb.outputFiles[0].text,
   '/*LICCFG*/': JSON.stringify({ url: cfg.licenseUrl || '', pub: process.env.IFX_LIC_PUB || cfg.licensePublicKey || '' }),
   '/*MATLIB*/': readFileSync('src/matlib.js', 'utf8'),

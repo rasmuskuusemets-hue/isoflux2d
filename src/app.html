@@ -68,7 +68,7 @@ input[type=checkbox],input[type=radio]{accent-color:#111312;min-height:0}
     </g>
   </g>
 </symbol></svg><svg class="logo" viewBox="0 0 1024 1024" aria-label="IsoFlux2D logo"><use href="#ifxLogo"/></svg>
-    <b>IsoFlux2D</b><button id="licBadge" class="licb" title="Litsents">Tasuta</button><button class="proj" id="projLabel" title="Projekti andmed"></button><span class="detbar" id="detBar"><select id="detSel" title="Aktiivne sõlm"></select><button id="detAdd" title="Lisa uus sõlm">+</button><button id="detMgr" title="Halda sõlmi">⋯</button></span>
+    <b>IsoFlux2D</b><button id="licBadge" class="licb" title="Litsents">Tasuta</button><button class="proj" id="projLabel" title="Projekti andmed"></button><button class="cty" id="ctyBadge" title="Riik (standardid)"></button><span class="detbar" id="detBar"><select id="detSel" title="Aktiivne sõlm"></select><button id="detAdd" title="Lisa uus sõlm">+</button><button id="detMgr" title="Halda sõlmi">⋯</button></span>
   </div>
   <div class="tb">
     <div class="grp"><button id="bFile" title="Fail: uus, ava, salvesta (Ctrl+O, Ctrl+S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg><span>Fail</span></button><button id="bDxf" title="Impordi DXF-joonis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>DXF</span></button><button id="bRep" title="Ekspordi aruanne (PDF)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>Aruanne</span></button></div>
@@ -158,7 +158,7 @@ dialog::backdrop{background:rgb(10 12 11/.35);backdrop-filter:blur(2px)}
 dialog h3{font-size:18px}
 #startDlg{max-width:620px}
 #aboutDlg{max-width:680px}
-#licDlg{max-width:520px}.lic-state{margin-top:10px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);font-size:14px}.lic-state.pro{border-color:#00b86b;background:rgb(0 184 107/.08)}
+#licDlg{max-width:520px}.st-set{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}.st-set label{flex:1 1 160px;display:flex;flex-direction:column;gap:4px}.st-set select{width:100%}.cty{font-size:11px;font-weight:600;padding:2px 7px;min-height:24px;border-radius:6px;letter-spacing:.04em}.lic-state{margin-top:10px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);font-size:14px}.lic-state.pro{border-color:#00b86b;background:rgb(0 184 107/.08)}
 .licb{margin-left:8px;min-height:0;padding:2px 9px;font-size:11.5px;font-weight:700;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);letter-spacing:.03em}.licb.pro{background:#0b3d27;color:#fff;border-color:#0b3d27}
 .lockbtn{opacity:.8}.about{max-height:min(62vh,560px);overflow:auto;font-size:13.5px;line-height:1.5;padding-right:4px}.about p{margin:0 0 10px}.about h4{margin:14px 0 6px;font-size:14px}.about ol{margin:0 0 8px;padding-left:20px}.about li{margin:0 0 7px}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:1000;background:#0b3d27;color:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px rgb(0 0 0/.25);font-size:14px;max-width:min(560px,calc(100% - 32px));transition:opacity .2s,transform .2s}
@@ -310,7 +310,7 @@ dialog textarea{width:100%;height:200px;font:12px/1.4 ui-monospace,monospace}
   <p class="note" id="licWhy" style="margin:8px 0 0"></p>
   <p style="margin:12px 0 6px;font-size:13.5px"><b>Pro</b> litsents avab: PDF-aruanded (sh Eesti liitekoha vorm), mitme sõlmega projektid ja tootjate materjalide raamatukogu. Joonestamine, arvutus ja tulemuste vaatamine on tasuta.</p>
   <label class="lab" style="display:grid;gap:4px;margin-top:10px">Litsentsi- või sooduskood<input id="licCode" placeholder="IFX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" style="font-family:ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase"></label>
-  <div class="flex" style="margin-top:10px"><button id="licGo" class="pri">Aktiveeri</button><span class="note" id="licMsg" style="margin:0"></span></div>
+  <div class="flex" style="margin-top:10px"><button id="licGo" class="pri">Aktiveeri</button><button id="licRefresh" style="display:none">Värskenda litsentsi</button><span class="note" id="licMsg" style="margin:0"></span></div>
   <p class="note" style="margin-top:12px">Iga koodi saab aktiveerida ühes seadmes. Aktiveerimiseks on vaja internetiühendust, edaspidi töötab litsents ka ilma. Litsentsi ostmiseks võta ühendust: KRO BILDCONSULT OÜ.</p>
 </dialog>
 <dialog id="aboutDlg">
@@ -338,6 +338,7 @@ dialog textarea{width:100%;height:200px;font:12px/1.4 ui-monospace,monospace}
   <div class="st-btns"><button id="stNew" class="pri">+ Uus töö</button><button id="stOpen">Ava fail…</button><button id="stEx">Näidisdetail</button></div>
   <h4 class="st-h">Viimased projektid</h4>
   <div id="stList"></div>
+  <div class="st-set"><label>Keel<select id="stLang"></select></label><label>Riik (standardid)<select id="stCountry"></select></label></div>
   <p class="note" style="margin-top:14px">Programmi kasutades nõustud <a href="#" id="stTerms">kasutustingimuste ja vastutuse piiramisega</a>. © 2026 KRO BILDCONSULT OÜ</p>
 </dialog>
 <dialog id="newDlg">
@@ -352,6 +353,7 @@ dialog textarea{width:100%;height:200px;font:12px/1.4 ui-monospace,monospace}
     <label>Projekti aadress<input id="niAddr" autocomplete="off" placeholder="nt Pargi küla, Jõhvi vald, Ida-Viru maakond"></label>
     <label>Koostaja<input id="niAuthor" autocomplete="name"></label>
     <label id="niDetL">Esimese sõlme nimetus<input id="niDet" value="Sõlm 1"></label>
+    <label>Riik (standardid)<select id="niCountry"></select></label>
     <label id="niStartL">Alusta<select id="niStart"><option value="empty">tühjast joonisest</option><option value="example">näidisdetailist</option></select></label>
   </div>
   <p class="note" id="newMsg"></p>
@@ -411,6 +413,8 @@ dialog textarea{width:100%;height:200px;font:12px/1.4 ui-monospace,monospace}
 /*DXF*/
 /*FEM*/
 /*HATCH*/
+/*I18N*/
+/*PROFILES*/
 window.IFX_LIC = /*LICCFG*/;
 /*LICENSE*/
 /*MATLIB*/
@@ -429,7 +433,7 @@ window.LIB_URL = '/*LIBURL*/';
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt = (v, d = 2) => Number.isFinite(v) ? v.toLocaleString('et-EE', {minimumFractionDigits: d, maximumFractionDigits: d}) : '–';
+const fmt = (v, d = 2) => Number.isFinite(v) ? v.toLocaleString(I18N.locale, {minimumFractionDigits: d, maximumFractionDigits: d}) : '–';
 let uid = 1; const nid = p => p + (Date.now().toString(36)) + (uid++);
 
 // ---------- Mudel ----------
@@ -437,20 +441,20 @@ function exampleModel() {
   const conc = 'c', eps = 'e', rend = 'r', gyp = 'g';
   const m = {
     materials: [
-      {id: conc, name: 'Raudbetoon', lambda: 2.3, mu: 130, color: '#9aa3ad'},
-      {id: eps, name: 'EPS soojustus', lambda: 0.036, mu: 60, color: '#f4e7a1'},
-      {id: rend, name: 'Krohv', lambda: 0.8, mu: 20, color: '#d9c8b4'},
-      {id: 'w', name: 'Mineraalvill', lambda: 0.037, mu: 1, color: '#f2c38b'},
-      {id: 'p', name: 'PIR-plaat', lambda: 0.023, mu: 60, color: '#e8e08a'},
-      {id: 'pu', name: 'Puit (okaspuu)', lambda: 0.13, mu: 50, color: '#c99a62'},
-      {id: gyp, name: 'Kipsplaat', lambda: 0.25, mu: 10, color: '#eeeeee'},
-      {id: 'a', name: 'Kergbetoonplokk', lambda: 0.12, mu: 10, color: '#d8d2c6'},
-      {id: 's', name: 'Teras', lambda: 50, mu: 1e6, color: '#5b6b7a'},
-      {id: 'pe', name: 'Aurutõkkekile (sd 100 m, 0,2 mm)', lambda: 0.33, mu: 500000, sd: 100, color: '#7cc4e8'}
+      {id: conc, name: T('Raudbetoon'), lambda: 2.3, mu: 130, color: '#9aa3ad'},
+      {id: eps, name: T('EPS soojustus'), lambda: 0.036, mu: 60, color: '#f4e7a1'},
+      {id: rend, name: T('Krohv'), lambda: 0.8, mu: 20, color: '#d9c8b4'},
+      {id: 'w', name: T('Mineraalvill'), lambda: 0.037, mu: 1, color: '#f2c38b'},
+      {id: 'p', name: T('PIR-plaat'), lambda: 0.023, mu: 60, color: '#e8e08a'},
+      {id: 'pu', name: T('Puit (okaspuu)'), lambda: 0.13, mu: 50, color: '#c99a62'},
+      {id: gyp, name: T('Kipsplaat'), lambda: 0.25, mu: 10, color: '#eeeeee'},
+      {id: 'a', name: T('Kergbetoonplokk'), lambda: 0.12, mu: 10, color: '#d8d2c6'},
+      {id: 's', name: T('Teras'), lambda: 50, mu: 1e6, color: '#5b6b7a'},
+      {id: 'pe', name: T('Aurutõkkekile (sd 100 m, 0,2 mm)'), lambda: 0.33, mu: 500000, sd: 100, color: '#7cc4e8'}
     ],
     bcs: [
-      {id: 'in', name: 'Sisemine', T: 20, Rs: 0.13, RH: 50, color: '#d23b2b'},
-      {id: 'out', name: 'Välimine', T: -20, Rs: 0.04, RH: 90, color: '#1f5fd1'}
+      {id: 'in', name: T('Sisemine'), T: 20, Rs: 0.13, RH: 50, color: '#d23b2b'},
+      {id: 'out', name: T('Välimine'), T: -20, Rs: 0.04, RH: 90, color: '#1f5fd1'}
     ],
     shapes: [], bcLines: [], psi: [], dims: []
   };
@@ -478,14 +482,15 @@ let P, M; let activeMat, activeBC;
 const KEY = 'soojussild2d.model.v1', PKEY = 'soojussild2d.project.v2';
 const results = new Map(), hist = new Map();
 function emptyModel(from) { const e = from ? JSON.parse(JSON.stringify(from)) : exampleModel(); const m = {materials: e.materials, bcs: e.bcs, shapes: [], bcLines: [], psi: [], dims: [], bg: []}; normalize(m); return m; }
-function makeProject(type, info, model, name) { normalize(model); const p = {fmt: 'isoflux2d', v: 2, type, info: {name: '', author: '', address: '', ...(info || {})}, details: [{id: nid('n'), name: name || 'Sõlm 1', model}]}; p.uid = nid('P') + Date.now().toString(36); p.active = p.details[0].id; return p; }
+function makeProject(type, info, model, name) { normalize(model); const p = {fmt: 'isoflux2d', v: 2, country: Profiles.getDefault(), type, info: {name: '', author: '', address: '', ...(info || {})}, details: [{id: nid('n'), name: name || T('Sõlm 1'), model}]}; p.uid = nid('P') + Date.now().toString(36); p.active = p.details[0].id; return p; }
 function toProject(o) {
   if (o && (o.fmt === 'isoflux2d' || o.fmt === 'soojussild-2d') && Array.isArray(o.details) && o.details.length) {
+    o.country = Profiles.PROFILES[o.country] ? o.country : Profiles.DEFAULT;
     o.info = {name: '', author: '', address: '', ...(o.info || {})}; o.type = o.type === 'project' ? 'project' : 'single';
-    o.details.forEach((d, i) => { d.id = d.id || nid('n'); d.name = d.name || 'Sõlm ' + (i + 1); normalize(d.model); });
+    o.details.forEach((d, i) => { d.id = d.id || nid('n'); d.name = d.name || T('Sõlm') + ' ' + (i + 1); normalize(d.model); });
     if (!o.details.some(d => d.id === o.active)) o.active = o.details[0].id; if (!o.uid) o.uid = nid('P') + Date.now().toString(36); return o;
   }
-  if (o && Array.isArray(o.shapes) && Array.isArray(o.materials) && Array.isArray(o.bcs)) { normalize(o); return makeProject('single', {}, o, 'Sõlm 1'); }
+  if (o && Array.isArray(o.shapes) && Array.isArray(o.materials) && Array.isArray(o.bcs)) { normalize(o); return makeProject('single', {}, o, T('Sõlm 1')); }
   return null;
 }
 const det = () => P.details.find(d => d.id === P.active) || P.details[0];
@@ -497,16 +502,18 @@ function recentRemove(uid) { saveRecents(recents().filter(x => x.uid !== uid)); 
 function load() {
   // vanade versioonide viimane töö viimaste projektide hulka
   if (!recents().length) { let o = null; try { const t = localStorage.getItem(PKEY) || localStorage.getItem(KEY); if (t) o = toProject(JSON.parse(t)); } catch (e) {} if (o && o.details.some(d => d.model.shapes.length)) { P = o; persist(); } }
-  P = makeProject('single', {}, emptyModel(), 'Sõlm 1');
+  P = makeProject('single', {}, emptyModel(), T('Sõlm 1'));
   M = det().model; activeMat = M.materials[0]?.id; activeBC = M.bcs[0]?.id;
 }
-function fmtTime(t) { const d = new Date(t); return d.toLocaleDateString('et-EE') + ' ' + d.toLocaleTimeString('et-EE', {hour: '2-digit', minute: '2-digit'}); }
+function fmtTime(t) { const d = new Date(t); return d.toLocaleDateString(I18N.locale) + ' ' + d.toLocaleTimeString(I18N.locale, {hour: '2-digit', minute: '2-digit'}); }
 let stDel = null;
 function openStart() {
   const l = recents();
   $('stList').innerHTML = l.length ? l.map(x => `<div class="st-item" data-u="${esc(x.uid)}" role="button" tabindex="0"><div class="st-t"><b>${esc(x.name || 'Nimetu töö')}</b><small>${x.type === 'project' ? `Projekt · ${x.n} sõlme` : 'Üksik töö'}${x.addr ? ' · ' + esc(x.addr) : ''} · ${fmtTime(x.t)}${x.file ? ' · ' + esc(x.file) : ''}</small></div><button class="st-x ${stDel === x.uid ? 'warn' : ''}" data-x="${esc(x.uid)}" title="Eemalda loendist">${stDel === x.uid ? 'Eemalda?' : '✕'}</button></div>`).join('')
     : '<p class="note">Varasemaid töid veel pole. Alusta uut tööd või ava fail.</p>';
   $('stVer').textContent = 'Versioon ' + APP_VERSION + ' · 2D soojussildade ja niiskuse arvutus';
+  $('stLang').innerHTML = I18N.LANGS.map(l => `<option value="${l.code}">${esc(l.name)}</option>`).join(''); $('stLang').value = I18N.lang;
+  ctyOptions($('stCountry'), Profiles.getDefault());
   if (!$('startDlg').open) $('startDlg').showModal();
 }
 function openRecent(uid) {
@@ -525,9 +532,11 @@ $('stList').addEventListener('keydown', e => { if (e.key === 'Enter') { const it
 $('bAbout').onclick = () => { $('abVer').textContent = 'Versioon ' + APP_VERSION; $('aboutDlg').showModal(); };
 $('abClose').onclick = () => $('aboutDlg').close();
 $('stTerms').onclick = e => { e.preventDefault(); $('bAbout').onclick(); };
+$('stLang').onchange = e => { I18N.setLang(e.target.value); location.reload(); };
+$('stCountry').onchange = e => Profiles.setDefault(e.target.value);
 $('stNew').onclick = () => { $('startDlg').close(); openNew('new', true); };
 $('stOpen').onclick = async () => { const ok = await openProject(); if (ok) $('startDlg').close(); };
-$('stEx').onclick = () => { const p = makeProject('single', {}, exampleModel(), 'Näidisdetail'); p._ex = true; setProject(p); projPath = null; projName = 'naidisdetail.ifx'; setTitle(); $('startDlg').close(); };
+$('stEx').onclick = () => { const p = makeProject('single', {}, exampleModel(), T('Näidisdetail')); p._ex = true; setProject(p); projPath = null; projName = 'naidisdetail.ifx'; setTitle(); $('startDlg').close(); };
 function normalize(m) {
   const ex = exampleModel(); m.psi = m.psi || []; m.bcLines = m.bcLines || []; m.dims = m.dims || []; m.bg = m.bg || []; m.vbs = m.vbs || []; m.probes = m.probes || [];
   m.form = Object.assign({measure: 'ruumi sisemõõdud', A: {mode: 'none', value: null, det: null}, P: {mode: 'none', value: null, det: null}, vb: null, limit: 0.8, comments: '', thick: {}}, m.form || {});
@@ -575,7 +584,7 @@ function fit() {
 
 // ---------- Tööriistad ----------
 const ico = {
-  sel: '<path d="M5 3l14 8-6 2-3 6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/> Valitud kujundi nurkpunkte saab lohistada; serva keskel olev ring lisab uue punkti; klõps punktile + Delete kustutab punkti. Alt lohistamisel liigutab ainult seda kujundit (kattuvad punktid muidu liiguvad kaasa).',
+  sel: '<path d="M5 3l14 8-6 2-3 6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   rect: '<rect x="4" y="6" width="16" height="12" fill="none" stroke="currentColor" stroke-width="2"/>',
   poly: '<path d="M4 18L7 5l10 3 3 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   bc: '<path d="M4 20L20 4" stroke="currentColor" stroke-width="4"/><circle cx="4" cy="20" r="2" fill="currentColor"/><circle cx="20" cy="4" r="2" fill="currentColor"/>',
@@ -590,10 +599,10 @@ const ico = {
 const TOOLS = [['sel', 'Vali', 'V'], ['pan', 'Liiguta', 'H'], ['rect', 'Ristkülik', 'R'], ['poly', 'Hulknurk', 'P'], ['fill', 'Täida', 'F'], ['bc', 'Piir', 'B'], ['vb', 'Aurutõke', 'A'], ['pt', 'Punkt', 'T'], ['dim', 'Mõõtkett', 'M'], ['copy', 'Kopeeri', 'Ctrl+D'], ['del', 'Kustuta', 'Del']];
 const SEP = new Set(['rect', 'bc', 'copy']);
 let tool = 'rect';
-$('tools').innerHTML = TOOLS.map(([k, n, s]) => `${SEP.has(k) ? '<hr>' : ''}<button data-k="${k}" title="${n} (${s})"><svg viewBox="0 0 24 24">${ico[k]}</svg>${n}</button>`).join('');
+$('tools').innerHTML = TOOLS.map(([k, n, s]) => `${SEP.has(k) ? '<hr>' : ''}<button data-k="${k}" title="${I18N.tr(n)} (${s})"><svg viewBox="0 0 24 24">${ico[k]}</svg>${n}</button>`).join('');
 $('tools').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k === 'del') { delSel(); return; } if (b.dataset.k === 'copy') { if (selShapes().length) dupSel(); else flash('Vali enne kujund(id) tööriistaga „Vali“. Mitu: Shift+klõps või ala lohistamine.'); return; } setTool(b.dataset.k); });
 const HINTS = {
-  sel: 'Klõps valib, Shift+klõps lisab valikusse. Lohista tühjal alal: vasakult paremale valib sees olevad, paremalt vasakule puudutatud. Alt+lohistamine kopeerib. Nooled nihutavad.',
+  sel: 'Klõps valib, Shift+klõps lisab valikusse. Lohista tühjal alal: vasakult paremale valib sees olevad, paremalt vasakule puudutatud. Alt+lohistamine kopeerib. Nooled nihutavad. Valitud kujundi nurkpunkte saab lohistada; serva keskel olev ring lisab uue punkti; klõps punktile + Delete kustutab punkti. Alt lohistamisel liigutab ainult seda kujundit (kattuvad punktid muidu liiguvad kaasa).',
   rect: 'Vajuta ja lohista, et joonistada ristkülik aktiivse materjaliga. Täpsed mõõdud: paneel „Materjalid“.',
   poly: 'Klõpsa nurkpunkte. Lõpeta klõpsuga esimesele punktile, topeltklõpsuga või Enteriga. Esc tühistab.',
   vb: 'Aurutõkke kiht joonena: klõpsa punktid mööda kihti (nt sisevooderdise taha), lõpeta topeltklõpsu või Enteriga. Seejärel sisesta paneelil „Kujund“ kile sd väärtus.',
@@ -694,7 +703,7 @@ function probeVal(r, p) { // {T, f, phi, mat} või null
   if (!r || !r.sample) return null; const q = r.sample(p[0], p[1]); if (!q) return null;
   const o = {T: q.T, f: r.Ti > r.Te ? (q.T - r.Te) / (r.Ti - r.Te) : null, phi: null, T25: null};
   const G = r.grid, ix = Math.floor((p[0] - G.minX) / G.h), iy = Math.floor((p[1] - G.minY) / G.h);
-  if (ix >= 0 && iy >= 0 && ix < G.nx && iy < G.ny) { const c = iy * G.nx + ix; if (r.matIdx[c] >= 0) { if (r.moist) o.phi = r.moist.phi[c]; if (r.T25) o.T25 = r.T25[c]; } }
+  if (ix >= 0 && iy >= 0 && ix < G.nx && iy < G.ny) { const c = iy * G.nx + ix; if (r.matIdx[c] >= 0) { if (r.moist) { const v = r.moist.phi[c]; o.phi = Number.isNaN(v) ? null : v; } if (r.T25) o.T25 = r.T25[c]; } }
   return o;
 }
 function probeVals(model, r) { return (model.probes || []).map(p => ({name: p.name, x: p.p[0], y: p.p[1], ...(probeVal(r, p.p) || {})})); }
@@ -1016,8 +1025,18 @@ $('tabs').addEventListener('click', e => { const b = e.target.closest('button');
 function renderSide() { if (M && M.form) setTimeout(renderEstForm, 0); $('bgInfo').textContent = M.bg && M.bg.length ? `Taustajoonisel on ${M.bg.length} joonelõiku. Tööriist „Täida“ teeb joontega piiratud alast materjalipinna.` : 'Taustajoonist pole. Impordi DXF-fail nupuga „Impordi DXF“.'; renderMats(); renderBCs(); renderSel(); renderPsi(); }
 // ---------- Litsents ----------
 let LIC = {ok: false, reason: 'none'}, DEVICE = null;
+const T = s => I18N.tr(s);
+const prof = () => Profiles.get(P && P.country);
+const ctyName = c => Profiles.name(c, I18N.lang);
+const licCountries = () => (LIC.ok && LIC.countries) || [];
+function ctyOptions(sel, cur) {
+  sel.innerHTML = Object.keys(Profiles.PROFILES).map(c => `<option value="${c}">${esc(ctyName(c))}</option>`).join('')
+    + Profiles.COMING.map(c => `<option value="${c.code}" disabled>${esc(ctyName(c.code))} (tulekul)</option>`).join('');
+  sel.value = Profiles.PROFILES[cur] ? cur : Profiles.DEFAULT;
+}
+function renderCty() { const b = $('ctyBadge'); if (!b || !P) return; b.textContent = Profiles.get(P.country).code; b.title = T('Riik (standardid)') + ': ' + ctyName(Profiles.get(P.country).code); }
 const isPro = () => !!LIC.ok;
-const fmtDate = t => new Date(t).toLocaleDateString('et-EE');
+const fmtDate = t => new Date(t).toLocaleDateString(I18N.locale);
 async function licInit() {
   try { DEVICE = (await License.sha256hex('isoflux2d|' + await Platform.rawDeviceId())).slice(0, 40); } catch (e) { DEVICE = null; }
   let t = null; try { t = await Platform.readData('license'); } catch (e) {}
@@ -1028,13 +1047,20 @@ function renderLic() {
   const b = $('licBadge'); b.textContent = isPro() ? 'Pro' : 'Tasuta'; b.classList.toggle('pro', isPro());
   b.title = isPro() ? `Pro litsents ${LIC.code}${LIC.expires ? ' – kehtib kuni ' + fmtDate(LIC.expires) : ' – tähtajatu'}` : 'Tasuta versioon – vajuta litsentsi aktiveerimiseks';
   const st = $('licState'); st.classList.toggle('pro', isPro());
-  st.innerHTML = isPro() ? `<b>Pro litsents on aktiivne</b><br>Kood ${esc(LIC.code)} · ${LIC.expires ? 'kehtib kuni <b>' + fmtDate(LIC.expires) + '</b>' : 'tähtajatu'}`
+  $('licRefresh').style.display = isPro() ? '' : 'none';
+  st.innerHTML = isPro() ? `<b>Pro litsents on aktiivne</b><br>Kood ${esc(LIC.code)} · ${LIC.expires ? 'kehtib kuni <b>' + fmtDate(LIC.expires) + '</b>' : 'tähtajatu'}<br>Riigid: ${esc(licCountries().map(ctyName).join(', '))}`
     : `<b>Tasuta versioon</b>${LIC.reason === 'expired' ? `<br><span class="err">Litsents ${esc(LIC.code || '')} aegus ${fmtDate(LIC.expires)}.</span>` : LIC.reason === 'device' ? '<br><span class="err">Salvestatud litsents on teise seadme oma.</span>' : ''}`;
 }
 function openLic(why) { $('licWhy').textContent = why ? `„${why}“ on Pro funktsioon.` : ''; $('licMsg').textContent = ''; renderLic(); $('licDlg').showModal(); setTimeout(() => $('licCode').focus(), 50); }
-function needPro(why) { if (isPro()) return false; openLic(why); return true; }
+function needPro(why) {
+  if (!isPro()) { openLic(why); return true; }
+  const c = Profiles.get(P.country).code;
+  if (!licCountries().includes(c)) { openLic(); $('licWhy').innerHTML = `<span class="err">Riigiprofiil „${esc(ctyName(c))}“ ei kuulu sinu litsentsi.</span> Lisariigi saab litsentsile lisada KRO BILDCONSULT OÜ kaudu; seejärel vajuta „Värskenda litsentsi“.`; return true; }
+  return false;
+}
 const LICERR = {invalid: 'Sellist koodi ei ole.', used: 'See kood on juba teises seadmes kasutatud.', revoked: 'See kood on tühistatud.', expired: 'Selle koodi litsents on aegunud.', too_late: 'Koodi aktiveerimise tähtaeg on möödas.', bad_request: 'Vigane päring.', server: 'Serveri viga – proovi hiljem uuesti.'};
 $('licBadge').onclick = () => openLic();
+$('licRefresh').onclick = () => { $('licCode').value = LIC.code || ''; $('licGo').click(); };
 $('licClose').onclick = () => $('licDlg').close();
 $('licCode').onkeydown = e => { if (e.key === 'Enter') $('licGo').click(); };
 $('licGo').onclick = async () => {
@@ -1330,7 +1356,7 @@ $('addPsi').onclick = () => { M.psi.push({name: 'Tarind', U: 0.2, l: 1}); persis
 const psat = t => t >= 0 ? 610.5 * Math.exp(17.269 * t / (237.3 + t)) : 610.5 * Math.exp(21.875 * t / (265.5 + t));
 const dewT = p => { const y = Math.log(p / 610.5); const t = 237.3 * y / (17.269 - y); return t >= 0 ? t : 265.5 * y / (21.875 - y); };
 const PALPHI = [[250, 247, 235], [190, 225, 240], [90, 160, 220], [30, 80, 170]];
-function palPhi(f) { if (f >= 1) return [214, 40, 160]; const t = Math.max(0, f) * (PALPHI.length - 1); const i = Math.min(PALPHI.length - 2, Math.floor(t)), q = t - i; return PALPHI[i].map((v, k) => Math.round(v + (PALPHI[i + 1][k] - v) * q)); }
+function palPhi(f) { if (!(f >= 0)) return [214, 217, 222]; if (f >= 1) return [214, 40, 160]; const t = Math.max(0, f) * (PALPHI.length - 1); const i = Math.min(PALPHI.length - 2, Math.floor(t)), q = t - i; return PALPHI[i].map((v, k) => Math.round(v + (PALPHI[i + 1][k] - v) * q)); }
 function buildResImg(r) {
   const view = $('view').value === 'phi' && r.moist ? 'phi' : 'T';
   if (view === 'phi') {
@@ -1406,7 +1432,7 @@ function compute(model, o) {
   const r = solveAny(model, o);
   let r25 = null;
   if (o.frsi && Number.isFinite(r.Ti) && r.Ti > r.Te) {
-    const M2 = JSON.parse(JSON.stringify(model)); for (const b of M2.bcs) if (b.T === r.Ti) b.Rs = 0.25;
+    const M2 = JSON.parse(JSON.stringify(model)); for (const b of M2.bcs) if (b.T === r.Ti) b.Rs = prof().RsiCond;
     r25 = solveAny(M2, o, r);
   }
   if (o.moist && Number.isFinite(r.Ti) && r.Ti > r.Te) {
@@ -1427,10 +1453,11 @@ function compute(model, o) {
       const rv = solveAny(Mv, {...o, vapour: true}, r);
       const N = r.T.length, phi = new Float32Array(N);
       let maxPhi = 0, cond = 0, mould = 0, maxAt = null; const G = r.grid;
-      for (let c = 0; c < N; c++) { if (r.matIdx[c] < 0) continue; const f = rv.T[c] / psat(r.T[c]); phi[c] = f; if (f > maxPhi) { maxPhi = f; maxAt = c; } if (f >= 1) cond++; if (f >= 0.8) mould++; }
+      const tight = Mv.materials.map(m => m.muEff >= 1e4); let tightN = 0;
+      for (let c = 0; c < N; c++) { if (r.matIdx[c] < 0) continue; if (tight[r.matIdx[c]]) { phi[c] = NaN; tightN++; continue; } const f = rv.T[c] / psat(r.T[c]); phi[c] = f; if (f > maxPhi) { maxPhi = f; maxAt = c; } if (f >= 1) cond++; if (f >= 0.8) mould++; }
       const ib = model.bcs.find(b => !b.adiabatic && b.T === r.Ti), pi = (ib.RH / 100) * psat(r.Ti);
       const cellA = (G.h * G.h) / 100; // cm²
-      r.moist = {phi, maxPhi, condA: cond * cellA, mouldA: mould * cellA, RHi: ib.RH, pi, Td: dewT(pi), T80: dewT(pi / 0.8),
+      r.moist = {phi, tight: tightN > 0, maxPhi, condA: cond * cellA, mouldA: mould * cellA, RHi: ib.RH, pi, Td: dewT(pi), T80: dewT(pi / 0.8),
         maxAt: maxAt == null ? null : [G.minX + ((maxAt % G.nx) + 0.5) * G.h, G.minY + (((maxAt / G.nx) | 0) + 0.5) * G.h]};
     }
   }
@@ -1460,25 +1487,25 @@ function moistHTML(r) {
       <div><span class="lab">Suurim φ tarindis</span><b>${m.maxPhi >= 1 ? '> 100' : fmt(m.maxPhi * 100, 0)} %</b></div>
       <div><span class="lab">Kondensatsioonitsoon</span><b>${fmt(m.condA, 1)} cm²</b></div>
     </div>
-    <p class="note">θ<sub>si,min</sub> ${fmt(ts, 1)} °C → ${surf}. ${inner} Meetod: statsionaarne 2D-veeauru difusioon (Glaseri tüüpi kontroll). Kondensaadi ümberjaotumist ja niiskuse kogunemist ajas ei arvestata, seega on tulemus konservatiivne hinnang. Täpsemaks analüüsiks kasuta ajas muutuvat simulatsiooni (nt WUFI).</p>`;
+    <p class="note">θ<sub>si,min</sub> ${fmt(ts, 1)} °C → ${surf}. ${inner} Meetod: statsionaarne 2D-veeauru difusioon (Glaseri tüüpi kontroll).${m.tight ? ' Aurutihedad materjalid (μ ≥ 10 000, nt klaaspakett, metall) on niiskusväljast välja jäetud (hall).' : ''} Kondensaadi ümberjaotumist ja niiskuse kogunemist ajas ei arvestata, seega on tulemus konservatiivne hinnang. Täpsemaks analüüsiks kasuta ajas muutuvat simulatsiooni (nt WUFI).</p>`;
 }
 function renderRes() {
   const r = result; if (!r) return;
   const rows = r.perBC.map(b => `<tr><td>${esc(b.name)}</td><td>${fmt(b.T, 1)}</td><td>${fmt(b.len, 3)}</td><td>${fmt(-b.Q, 3)}</td><td>${fmt(b.Tsmin, 2)}</td></tr>`).join('');
   const fr = r.fRsi25 ?? r.fRsi;
-  const frOK = fr >= 0.75;
+  const PF = prof(), frOK = fr >= PF.fRsiMin;
   $('resBox').innerHTML = `
     <div class="big">
       <div class="hl"><span class="lab">L<sub>2D</sub>, W/(m·K)</span><b>${fmt(r.L2D, 4)}</b></div>
-      <div><span class="lab">f<sub>Rsi</sub>${r.fRsi25 != null ? ' (R<sub>si</sub> 0,25)' : ''}</span><b>${fmt(fr, 3)}</b></div>
+      <div><span class="lab">f<sub>Rsi</sub>${r.fRsi25 != null ? ` (R<sub>si</sub> ${fmt(prof().RsiCond, 2)})` : ''}</span><b>${fmt(fr, 3)}</b></div>
       <div><span class="lab">Soojusvoog sisse, W/m</span><b>${fmt(r.Qin, 2)}</b></div>
-      <div><span class="lab">θ<sub>si,min</sub>${r.fRsi25 != null ? ' (R<sub>si</sub> 0,25)' : ''}, °C</span><b>${fmt(r.Tsi_min, 2)}</b></div>
+      <div><span class="lab">θ<sub>si,min</sub>${r.fRsi25 != null ? ` (R<sub>si</sub> ${fmt(prof().RsiCond, 2)})` : ''}, °C</span><b>${fmt(r.Tsi_min, 2)}</b></div>
     </div>
-    <p class="note">f<sub>Rsi</sub> ${frOK ? '≥' : '<'} 0,75 ${frOK ? '— vastab Eestis levinud nõudele (f<sub>Rsi</sub> ≥ 0,75).' : '— ei vasta levinud nõudele f<sub>Rsi</sub> ≥ 0,75.'}${r.moist ? ' Hallituse riski just sisestatud sise- ja välistingimustel näitab jaotis „Niiskus“.' : ''} L<sub>2D</sub> ja soojusvoog on arvutatud piirtingimuste tabelis olevate R<sub>s</sub> väärtustega.</p>
+    <p class="note">f<sub>Rsi</sub> ${frOK ? '≥' : '<'} ${fmt(PF.fRsiMin, 2)} — <span>${frOK ? 'vastab nõudele' : 'ei vasta nõudele'}</span> <span>(${esc(ctyName(PF.code))}: ${esc(PF.fRsiNote[I18N.lang] || PF.fRsiNote.et)}).</span>${r.moist ? ' <span>Hallituse riski just sisestatud sise- ja välistingimustel näitab jaotis „Niiskus“.</span>' : ''} L<sub>2D</sub> ja soojusvoog on arvutatud piirtingimuste tabelis olevate R<sub>s</sub> väärtustega.</p>
     <p class="note">Kui joonisel on ühtlane tarind ilma soojussillata (nt ainult seinalõige), on selle U = L<sub>2D</sub> / sisepinna pikkus = <b>${fmt(r.L2D / (r.perBC.filter(b => b.T === r.Ti).reduce((s, b) => s + b.len, 0)), 3)} W/(m²·K)</b>. Nii saad ψ jaoks vajalikud U-väärtused arvutada samas programmis.</p>
     ${r.moistMissing ? `<p class="note err">Niiskusarvutust ei tehtud, andmed puuduvad: ${esc(r.moistMissing.join(', '))}. Programm ei tuleta puuduvaid väärtusi – sisesta μ materjalide tabelis ja aurutõkke sd paneelil „Kujund“.</p>` : ''}${r.vbWarn ? '<p class="note err">Ruutvõrgu meetod ei arvesta joonena joonistatud aurutõket. Vali sätetes „Kolmnurkvõrk (FEM)“.</p>' : ''}
     ${r.moist ? moistHTML(r) : ''}
-    ${M.probes.length ? `<h3>Huvipunktid</h3><div class="card" style="padding:6px"><table><thead><tr><th>Punkt</th><th>x; y, mm</th><th>θ, °C</th><th>f</th>${r.T25 ? '<th>θ (R<sub>si</sub> 0,25)</th>' : ''}${r.moist ? '<th>φ, %</th>' : ''}</tr></thead><tbody>${probeVals(M, r).map(v => `<tr><td>${esc(v.name)}</td><td>${fmt(v.x, 0)}; ${fmt(v.y, 0)}</td><td>${v.T != null ? fmt(v.T, 2) : '–'}</td><td>${v.f != null ? fmt(v.f, 3) : '–'}</td>${r.T25 ? `<td>${v.T25 != null ? fmt(v.T25, 2) : '–'}</td>` : ''}${r.moist ? `<td>${v.phi != null ? (v.phi >= 1 ? '> 100' : fmt(v.phi * 100, 0)) : '–'}</td>` : ''}</tr>`).join('')}</tbody></table></div>` : ''}
+    ${M.probes.length ? `<h3>Huvipunktid</h3><div class="card" style="padding:6px"><table><thead><tr><th>Punkt</th><th>x; y, mm</th><th>θ, °C</th><th>f</th>${r.T25 ? `<th>θ (R<sub>si</sub> ${fmt(prof().RsiCond, 2)})</th>` : ''}${r.moist ? '<th>φ, %</th>' : ''}</tr></thead><tbody>${probeVals(M, r).map(v => `<tr><td>${esc(v.name)}</td><td>${fmt(v.x, 0)}; ${fmt(v.y, 0)}</td><td>${v.T != null ? fmt(v.T, 2) : '–'}</td><td>${v.f != null ? fmt(v.f, 3) : '–'}</td>${r.T25 ? `<td>${v.T25 != null ? fmt(v.T25, 2) : '–'}</td>` : ''}${r.moist ? `<td>${v.phi != null ? (v.phi >= 1 ? '> 100' : fmt(v.phi * 100, 0)) : '–'}</td>` : ''}</tr>`).join('')}</tbody></table></div>` : ''}
     <h3>Piirtingimuste kaupa</h3>
     <div class="card" style="padding:6px"><table><thead><tr><th>Piir</th><th>T, °C</th><th>Pikkus, m</th><th>Q sisse, W/m</th><th>θ<sub>s,min</sub></th></tr></thead><tbody>${rows}</tbody></table></div>
     ${r.droppedArea ? `<p class="note err">Märkus: ${fmt(r.droppedArea / 100, 0)} cm² materjali on teistest osadest eraldi ega puutu ühtegi piirtingimust, seega jäeti see arvutusest välja.</p>` : ''}
@@ -1589,7 +1616,7 @@ function loadText(t) {
 }
 $('dLoad').onclick = () => loadText($('dlgTxt').value);
 $('dFileIn').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(loadText); };
-$('dExample').onclick = () => { const p = makeProject('single', {}, exampleModel(), 'Näidisdetail'); p._ex = true; setProject(p); projPath = null; projName = 'naidisdetail.ifx'; setTitle(); dlg.close(); };
+$('dExample').onclick = () => { const p = makeProject('single', {}, exampleModel(), T('Näidisdetail')); p._ex = true; setProject(p); projPath = null; projName = 'naidisdetail.ifx'; setTitle(); dlg.close(); };
 $('dNew').onclick = () => { dlg.close(); openNew('new'); };
 $('dStart').onclick = () => { dlg.close(); openStart(); };
 $('dInfo').onclick = () => { dlg.close(); openNew('edit'); };
@@ -1597,7 +1624,7 @@ $('dInfo').onclick = () => { dlg.close(); openNew('edit'); };
 // ---------- Projektifailid ----------
 let projPath = null, projName = 'projekt.ifx';
 const PFILT = [{name: 'IsoFlux2D projekt', extensions: ['ifx', 's2d', 'json']}];
-function setTitle() { const n = P.info.name || (P.type === 'single' ? det().name : '') || projName; document.title = n + ' – IsoFlux2D'; $('projLabel').textContent = n; }
+function setTitle() { renderCty(); const n = P.info.name || (P.type === 'single' ? det().name : '') || projName; document.title = n + ' – IsoFlux2D'; $('projLabel').textContent = n; }
 const fileSafe = s => (String(s || '').normalize('NFKD').replace(/[^\w\s.-]/g, '').trim().replace(/\s+/g, '-').slice(0, 60) || 'projekt');
 async function saveProject(as) {
   try {
@@ -1675,7 +1702,7 @@ function openNew(mode, fromStart) {
   $('newGo').textContent = mode === 'new' ? 'Alusta' : 'Salvesta';
   $('niDetL').style.display = $('niStartL').style.display = mode === 'new' ? '' : 'none';
   const inf = mode === 'new' ? {name: '', address: P.info.address ? '' : '', author: P.info.author || ''} : P.info;
-  $('niName').value = inf.name || ''; $('niAddr').value = inf.address || ''; $('niAuthor').value = inf.author || ''; $('niDet').value = 'Sõlm 1';
+  $('niName').value = inf.name || ''; $('niAddr').value = inf.address || ''; $('niAuthor').value = inf.author || ''; $('niDet').value = T('Sõlm 1'); ctyOptions($('niCountry'), mode === 'new' ? Profiles.getDefault() : P.country);
   const type = mode === 'new' ? 'single' : P.type;
   for (const i of document.querySelectorAll('input[name=nt]')) { i.checked = i.value === type; i.disabled = mode === 'edit' && i.value === 'single' && P.details.length > 1; }
   $('newMsg').textContent = mode === 'edit' && P.details.length > 1 ? 'Mitme sõlmega projekti ei saa muuta üksikuks tööks.' : '';
@@ -1683,16 +1710,18 @@ function openNew(mode, fromStart) {
 }
 $('newCancel').onclick = () => { $('newDlg').close(); if (newFromStart) openStart(); };
 $('projLabel').onclick = () => openNew('edit');
+$('ctyBadge').onclick = () => openNew('edit');
 $('newGo').onclick = () => {
   const type = document.querySelector('input[name=nt]:checked').value;
   const info = {name: $('niName').value.trim(), address: $('niAddr').value.trim(), author: $('niAuthor').value.trim()};
   if (type === 'project' && P.type !== 'project' && needPro('Mitme sõlmega projekt')) return;
   if (newMode === 'new') {
     const model = $('niStart').value === 'example' ? exampleModel() : emptyModel();
-    setProject(makeProject(type, info, model, $('niDet').value.trim() || 'Sõlm 1'));
+    const np = makeProject(type, info, model, $('niDet').value.trim() || T('Sõlm 1')); np.country = $('niCountry').value;
+    setProject(np);
     projPath = null; projName = fileSafe(info.name) + '.ifx'; setTitle();
     if ($('niStart').value !== 'example') setTool('rect');
-  } else { P.info = info; P.type = type; persist(); renderDetBar(); setTitle(); }
+  } else { P.info = info; P.type = type; if (P.country !== $('niCountry').value) { P.country = $('niCountry').value; result = null; results.clear(); stale = true; renderSide(); draw(); } persist(); renderDetBar(); setTitle(); }
   newFromStart = false; $('newDlg').close(); persist();
 };
 
@@ -1733,6 +1762,9 @@ function openReport() {
   const many = P.details.length > 1; $('rpScopeL').style.display = many ? '' : 'none';
   $('rpScope').innerHTML = `<option value="one">Aktiivne sõlm (${esc(det().name)})</option>${many ? `<option value="all">Kõik sõlmed (${P.details.length})</option>` : ''}`;
   if (many) $('rpScope').value = 'all';
+  for (const o of $('rpFmt').options) o.hidden = !prof().forms.includes(o.value);
+  if (!prof().forms.includes($('rpFmt').value)) $('rpFmt').value = 'full';
+  $('rpFmt').onchange();
   repFit(); $('repDlg').showModal();
 }
 function repFit() {
@@ -1773,7 +1805,7 @@ $('rpGo').onclick = async () => {
     if (results.has(P.active) && !result) { result = results.get(P.active); buildResImg(result); renderRes(); draw(); }
     renderDetBar();
     msg('Koostan PDF-i…'); await tick();
-    const bytes = Report.build({format: $('rpFmt').value, info: P.info, app: {name: 'IsoFlux2D', version: await Platform.version()}, date: new Date(), scale: +$('rpScale').value, details: out, stdVersion: lib.stdVersion});
+    const bytes = Report.build({format: $('rpFmt').value, info: P.info, profile: {code: prof().code, name: ctyName(prof().code)}, app: {name: 'IsoFlux2D', version: await Platform.version()}, date: new Date(), scale: +$('rpScale').value, details: out, stdVersion: lib.stdVersion});
     const fname = fileSafe(P.info.name || det().name || 'aruanne') + (list.length === 1 && P.details.length > 1 ? '-' + fileSafe(det().name) : '') + ($('rpFmt').value === 'est' ? '-liitekoha-tabel' : '') + '.pdf';
     const res = await Platform.saveBinary(fname, new Uint8Array(bytes), [{name: 'PDF', extensions: ['pdf']}]);
     window.__lastPdf = bytes;
@@ -1867,6 +1899,7 @@ async function appUpdate(manual) {
 $('dUpd').onclick = () => appUpdate(true);
 
 // ---------- Start ----------
+I18N.start();
 load(); renderSide(); setTool('rect'); renderDetBar(); setTitle(); openStart(); licInit();
 (async () => {
   await lib.load();
