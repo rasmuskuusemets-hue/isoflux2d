@@ -629,5 +629,8 @@
 "Ülemine korrus": "Upper floor",
 "Vahelagi": "Floor slab",
 "Põrand": "Floor",
-"Uus 3D-sõlm": "New 3D detail"
+"Uus 3D-sõlm": "New 3D detail",
+"IsoFlux3D": "IsoFlux3D",
+"on eraldi lisalitsents (ka Pro kasutajale). Sellega saab arvutada 3D-sõlmi ja punktsoojusläbivust χ. Lisalitsentsi saab KRO BILDCONSULT OÜ kaudu; kui see on sinu koodile lisatud, vajuta „Värskenda litsentsi“.": "is a separate add-on licence (also for Pro users). It lets you calculate 3D details and the point thermal transmittance χ. The add-on licence is available through KRO BILDCONSULT OÜ; once it has been added to your code, press “Refresh licence”.",
+"Lisamoodulid: IsoFlux3D": "Add-ons: IsoFlux3D"
 }

@@ -11,6 +11,7 @@ export async function sha256hex(text) {
 }
 
 // kontrollib allkirja, seadet ja kehtivust; tagastab {ok, plan, code, expires, countries, reason}
+// features: lisamoodulid (nt '3d' – IsoFlux3D, eraldi litsents ka Pro kasutajale)
 // countries: riigiprofiilid, mida litsents lubab (vanemates litsentsides puudub → ['EE'])
 export function verify(token, device, now = Date.now()) {
   try {
@@ -22,7 +23,7 @@ export function verify(token, device, now = Date.now()) {
     if (o.d !== device) return { ok: false, reason: 'device' };
     if (o.e != null && now > o.e) return { ok: false, reason: 'expired', code: o.c, expires: o.e, plan: o.p };
     if (o.i && now + 2 * 864e5 < o.i) return { ok: false, reason: 'clock' };
-    return { ok: true, plan: o.p, code: o.c, expires: o.e, issued: o.i, countries: Array.isArray(o.r) && o.r.length ? o.r : ['EE'] };
+    return { ok: true, plan: o.p, code: o.c, expires: o.e, issued: o.i, countries: Array.isArray(o.r) && o.r.length ? o.r : ['EE'], features: Array.isArray(o.f) ? o.f : [] };
   } catch (e) { return { ok: false, reason: 'format' }; }
 }
 

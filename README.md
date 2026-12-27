@@ -134,7 +134,14 @@ select * from public.ifx_new_codes(1, 365, 'aastalitsents', 'Klient OÜ', 1, '{E
 update public.ifx_licenses set countries = array_append(countries, 'FI') where code = 'IFX-....';
 ```
 
-Lisariik jõuab kliendi programmi, kui ta vajutab litsentsiaknas „Värskenda litsentsi“ (sama kood aktiveeritakse samas seadmes uuesti).
+Lisamoodulid (veerg `features`, nt `'3d'` = IsoFlux3D, eraldi lisalitsents ka Pro kasutajale):
+
+```sql
+select * from public.ifx_new_codes(1, 365, 'Pro + 3D', 'Klient OÜ', 1, '{EE}', '{3d}');
+update public.ifx_licenses set features = array_append(features, '3d') where code = 'IFX-....';
+```
+
+Lisariik või lisamoodul jõuab kliendi programmi, kui ta vajutab litsentsiaknas „Värskenda litsentsi“ (sama kood aktiveeritakse samas seadmes uuesti).
 
 ## Keeled ja riigiprofiilid
 

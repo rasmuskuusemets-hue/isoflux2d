@@ -1,6 +1,6 @@
 // IsoFlux2D litsentsi aktiveerimine (Supabase Edge Function „ifx-license“, verify_jwt = false).
 // 1 kood = N seadet (vaikimisi 1). Vastus on Ed25519 allkirjaga litsents, mida programm kontrollib ilma internetita.
-// Litsentsi sisu: v versioon, c kood, d seade, p plaan, e aegumine (ms), i väljastus (ms), r riigiprofiilid.
+// Litsentsi sisu: v versioon, c kood, d seade, p plaan, e aegumine (ms), i väljastus (ms), r riigiprofiilid, f lisamoodulid (nt '3d').
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
@@ -41,11 +41,12 @@ Deno.serve(async (req) => {
     if (error) return json({ ok: false, error: 'server' }, 500);
     if (!data.ok) return json(data, 200);
     const countries = Array.isArray(data.countries) && data.countries.length ? data.countries.map((c: string) => String(c).toUpperCase().slice(0, 2)) : ['EE'];
-    const payload = { v: 1, c: data.code, d: device, p: data.plan, e: data.expires_at ? Date.parse(data.expires_at) : null, i: Date.now(), r: countries };
+    const features = Array.isArray(data.features) ? data.features.map((f: string) => String(f).toLowerCase().slice(0, 16)) : [];
+    const payload = { v: 1, c: data.code, d: device, p: data.plan, e: data.expires_at ? Date.parse(data.expires_at) : null, i: Date.now(), r: countries, f: features };
     const pb = new TextEncoder().encode(JSON.stringify(payload));
     const k = await keys();
     const sig = new Uint8Array(await crypto.subtle.sign({ name: 'Ed25519' }, k.priv, pb));
-    return json({ ok: true, plan: data.plan, expires_at: data.expires_at, again: data.again, countries, license: b64url(pb) + '.' + b64url(sig) });
+    return json({ ok: true, plan: data.plan, expires_at: data.expires_at, again: data.again, countries, features, license: b64url(pb) + '.' + b64url(sig) });
   } catch (e) {
     return json({ ok: false, error: 'server' }, 500);
   }

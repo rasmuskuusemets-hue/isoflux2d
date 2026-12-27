@@ -1051,7 +1051,7 @@ function renderLic() {
   b.title = isPro() ? `Pro litsents ${LIC.code}${LIC.expires ? ' – kehtib kuni ' + fmtDate(LIC.expires) : ' – tähtajatu'}` : 'Tasuta versioon – vajuta litsentsi aktiveerimiseks';
   const st = $('licState'); st.classList.toggle('pro', isPro());
   $('licRefresh').style.display = isPro() ? '' : 'none';
-  st.innerHTML = isPro() ? `<b>Pro litsents on aktiivne</b><br>Kood ${esc(LIC.code)} · ${LIC.expires ? 'kehtib kuni <b>' + fmtDate(LIC.expires) + '</b>' : 'tähtajatu'}<br>Riigid: ${esc(licCountries().map(ctyName).join(', '))}`
+  st.innerHTML = isPro() ? `<b>Pro litsents on aktiivne</b><br>Kood ${esc(LIC.code)} · ${LIC.expires ? 'kehtib kuni <b>' + fmtDate(LIC.expires) + '</b>' : 'tähtajatu'}<br>Riigid: ${esc(licCountries().map(ctyName).join(', '))}${has3D() ? '<br>Lisamoodulid: IsoFlux3D' : ''}`
     : `<b>Tasuta versioon</b>${LIC.reason === 'expired' ? `<br><span class="err">Litsents ${esc(LIC.code || '')} aegus ${fmtDate(LIC.expires)}.</span>` : LIC.reason === 'device' ? '<br><span class="err">Salvestatud litsents on teise seadme oma.</span>' : ''}`;
 }
 function openLic(why) { $('licWhy').textContent = why ? `„${why}“ on Pro funktsioon.` : ''; $('licMsg').textContent = ''; renderLic(); $('licDlg').showModal(); setTimeout(() => $('licCode').focus(), 50); }
@@ -1714,8 +1714,9 @@ function openNew(mode, fromStart) {
 $('newCancel').onclick = () => { $('newDlg').close(); if (newFromStart) openStart(); };
 $('projLabel').onclick = () => openNew('edit');
 $('ctyBadge').onclick = () => openNew('edit');
+const has3D = () => LIC.ok && (LIC.features || []).includes('3d');
 $('b3d').onclick = () => {
-  if (needPro('3D-moodul')) return;
+  if (!has3D()) { openLic(); $('licWhy').innerHTML = `<b>IsoFlux3D</b> on eraldi lisalitsents (ka Pro kasutajale). Sellega saab arvutada 3D-sõlmi ja punktsoojusläbivust χ. Lisalitsentsi saab KRO BILDCONSULT OÜ kaudu; kui see on sinu koodile lisatud, vajuta „Värskenda litsentsi“.`; return; }
   IFX3D.open(P.d3 || null, {
     save: m => { P.d3 = m; persist(); },
     materials: () => (M.materials || []).filter(m => m.lambda > 0).map(m => ({name: m.name, lambda: m.lambda, color: m.color}))
