@@ -3,6 +3,10 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { voxelize } from './fem3d.mjs';
 
+// tris salvestatakse Float32 base64-na (projektifail jääb väiksemaks)
+const enc = a => { const f = Float32Array.from(a), b = new Uint8Array(f.buffer); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+const dec = s => { const b = Uint8Array.from(atob(s), c => c.charCodeAt(0)); return Float64Array.from(new Float32Array(b.buffer)); };
+
 const I = Infinity;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -70,16 +74,18 @@ export const TEMPLATES = {
 const ACC = {norm: {hmin: 0.005, hmax: 0.05}, fine: {hmin: 0.003, hmax: 0.035}, coarse: {hmin: 0.01, hmax: 0.08}};
 
 // ---------- olek ----------
-let M = null, R = null, RB = null, hooks = {}, tab = 'box', selBox = null, view = 'mat', cut = {axis: '', pos: 0.5};
+let M = null, R = null, RB = null, hooks = {}, tab = 'box', selBox = null, selEl = null, view = 'mat', cut = {axis: '', pos: 0.5}, pick = null, ifcApi = null;
 let renderer, scene, camera, controls, group, raf = 0, worker = null, busy = false;
 
-function fromJSON(o) { // ±∞ salvestatakse null-ina
+function fromJSON(o) { // ±∞ salvestatakse null-ina; elementide kolmnurgad base64-na
+  o.elements = (o.elements || []).map(e => ({...e, solids: (e.solids || []).map(t => typeof t === 'string' ? dec(t) : Float64Array.from(t))}));
+  if (o.domain) o.domain = {min: o.domain.min.map(v => v ?? -I), max: o.domain.max.map(v => v ?? I)};
   const fix = a => a.map((v, i) => v == null ? (i < 0 ? -I : v) : v);
   o.zones = (o.zones || []).map(z => ({...z, min: z.min.map(v => v == null ? -I : v), max: z.max.map(v => v == null ? I : v)}));
   o.boxes = (o.boxes || []).map(b => ({...b, min: fix(b.min), max: fix(b.max)}));
   return o;
 }
-function toJSON(m) { return JSON.parse(JSON.stringify(m, (k, v) => v === I || v === -I ? null : v)); }
+function toJSON(m) { const o = {...m, elements: (m.elements || []).map(e => ({...e, solids: e.solids.map(enc)}))}; return JSON.parse(JSON.stringify(o, (k, v) => v === I || v === -I ? null : v)); }
 const save = () => { hooks.save && hooks.save(toJSON(M)); };
 const stale = () => { R = null; RB = null; renderRes(); rebuild(); };
 
@@ -92,6 +98,7 @@ function ensureDom() {
   <div class="v3top">
     <b>IsoFlux3D</b><span class="v3tag">prototüüp</span>
     <select id="v3tpl"><option value="">Näidis…</option><option value="console">Teraskonsool läbi soojustuse</option><option value="iso4">EN ISO 10211 juhtum 4 (raudvarras)</option><option value="iso3">EN ISO 10211 juhtum 3 (vahelagi)</option><option value="empty">Tühi mudel</option></select>
+    <button id="v3ifc" title="Impordi 3D-mudel IFC-failist (Archicad, Revit jt)">Impordi IFC…</button><input type="file" id="v3ifcIn" accept=".ifc" hidden>
     <span style="flex:1"></span>
     <label class="v3inl">Täpsus <select id="v3acc"><option value="coarse">Kiire</option><option value="norm" selected>Normaalne</option><option value="fine">Täpne</option></select></label>
     <button id="v3calc" class="pri">Arvuta</button>
@@ -99,7 +106,7 @@ function ensureDom() {
   </div>
   <div class="v3body">
     <div class="v3side">
-      <div class="v3tabs"><button data-t="box">Kastid</button><button data-t="mat">Materjalid</button><button data-t="bc">Piirid</button><button data-t="res">Tulemused</button></div>
+      <div class="v3tabs"><button data-t="box">Elemendid</button><button data-t="mat">Materjalid</button><button data-t="bc">Piirid</button><button data-t="res">Tulemused</button></div>
       <div id="v3panel"></div>
     </div>
     <div class="v3view">
@@ -118,6 +125,8 @@ function ensureDom() {
   $('v3close').onclick = close;
   $('v3calc').onclick = calc;
   $('v3tpl').onchange = e => { const v = e.target.value; e.target.value = ''; if (!v) return; M = v === 'empty' ? {name: 'Uus 3D-sõlm', materials: [], boxes: [], bcs: [{id: 'in', name: 'Sisemine', T: 20, Rs: 0.13}, {id: 'out', name: 'Välimine', T: -20, Rs: 0.04}], zones: []} : TEMPLATES[v](); selBox = null; save(); stale(); renderPanel(); fit(); };
+  $('v3ifc').onclick = () => $('v3ifcIn').click();
+  $('v3ifcIn').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) importFile(f); };
   $('v3mode').onchange = e => { view = e.target.value; rebuild(); };
   $('v3cax').onchange = e => { cut.axis = e.target.value; rebuild(); };
   $('v3cpos').oninput = e => { cut.pos = +e.target.value; rebuild(); };
@@ -127,7 +136,7 @@ function open(model, h) {
   hooks = h || {};
   ensureDom();
   M = model ? fromJSON(JSON.parse(JSON.stringify(model))) : TEMPLATES.console();
-  R = null; RB = null; selBox = null;
+  R = null; RB = null; selBox = null; selEl = null; pick = null;
   $('v3d').style.display = 'flex';
   initGL(); renderPanel(); rebuild(); fit();
 }
@@ -169,18 +178,29 @@ function renderPanel() {
       M.boxes.push({id: nid('b'), name: 'Kast ' + (M.boxes.length + 1), mat: (last || {}).mat || M.materials[0].id, min: last ? [...last.min] : [0, 0, 0], max: last ? [...last.max] : [1, 0.2, 1]});
       selBox = M.boxes[M.boxes.length - 1].id; save(); stale(); renderPanel();
     };
+    renderElements(p);
   } else if (tab === 'mat') {
-    const lib = (hooks.materials && hooks.materials()) || [];
+    const lib = (hooks.materials && hooks.materials()) || [], big = (hooks.library && hooks.library()) || [];
+    const usedBy = id => (M.elements || []).some(e => e.material === id || (e.layers && e.layers.list.some(l => l[2] === id)));
     p.innerHTML = `<table class="v3t"><tr><th></th><th>Nimetus</th><th>λ, W/(m·K)</th><th></th></tr>
       ${M.materials.map((m, i) => `<tr data-i="${i}"><td><input type="color" class="mc" value="${esc(m.color || PAL[i % PAL.length])}"></td><td><input class="mn" value="${esc(m.name)}"></td><td><input class="ml" value="${m.lambda ?? ''}" inputmode="decimal"></td><td><button class="md">✕</button></td></tr>`).join('')}</table>
       <div class="flex" style="margin-top:8px"><button id="v3addm">+ Lisa materjal</button>
-      ${lib.length ? `<select id="v3libm"><option value="">Lisa 2D-projektist…</option>${lib.map((m, i) => `<option value="${i}">${esc(m.name)} (λ ${m.lambda ?? '–'})</option>`).join('')}</select>` : ''}</div>`;
+      ${lib.length ? `<select id="v3libm"><option value="">Lisa 2D-projektist…</option>${lib.map((m, i) => `<option value="${i}">${esc(m.name)} (λ ${m.lambda ?? '–'})</option>`).join('')}</select>` : ''}</div>
+      ${M.materials.some(m => m.ifc) ? `<p class="note">IFC-st tulnud materjalidele (märgitud ⬡) vali vaste raamatukogust või sisesta λ ise. Programm ei pane λ väärtust oletades – ilma λ-ta arvutust ei tehta.</p>` : ''}`;
+    p.querySelectorAll('tr[data-i]').forEach(tr => {
+      const m = M.materials[+tr.dataset.i];
+      if (m.ifc) {
+        const td = tr.children[1];
+        td.insertAdjacentHTML('beforeend', `<div class="flex" style="gap:4px;margin-top:3px"><span title="IFC materjal">⬡ ${esc(m.ifc)}</span><select class="mlib" style="flex:1;min-width:0"><option value="">Vaste raamatukogust…</option>${(() => { const w = m.ifc.toLowerCase().split(/[^a-zõäöüšž0-9]+/).filter(x => x.length > 2), sc = b => w.filter(x => (b.name || '').toLowerCase().includes(x)).length; const ord = big.map((b, i) => [i, sc(b)]).sort((x, y) => y[1] - x[1]); const sug = ord.filter(o => o[1] > 0); return (sug.length ? `<optgroup label="Sarnased">${sug.map(([i]) => `<option value="${i}">${esc(big[i].name)} (λ ${big[i].lambda ?? '–'})</option>`).join('')}</optgroup>` : '') + `<optgroup label="Kõik">${big.map((b, i) => `<option value="${i}">${esc(b.name)} (λ ${b.lambda ?? '–'})</option>`).join('')}</optgroup>`; })()}</select></div>`);
+        td.querySelector('.mlib').onchange = e => { const b = big[+e.target.value]; if (!b) return; m.name = b.name; m.lambda = b.lambda ?? null; if (b.color) m.color = b.color; if (hooks.remember) hooks.remember(m.ifc, b); save(); stale(); renderPanel(); };
+      }
+    });
     p.querySelectorAll('tr[data-i]').forEach(tr => {
       const m = M.materials[+tr.dataset.i];
       tr.querySelector('.mn').onchange = e => { m.name = e.target.value; save(); };
       tr.querySelector('.mc').oninput = e => { m.color = e.target.value; save(); rebuild(); };
       tr.querySelector('.ml').onchange = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); m.lambda = Number.isFinite(v) && v > 0 ? v : null; save(); stale(); };
-      tr.querySelector('.md').onclick = () => { if (M.boxes.some(b => b.mat === m.id)) { hint('Materjali kasutatakse kastis, seda ei saa kustutada.'); return; } M.materials.splice(+tr.dataset.i, 1); save(); renderPanel(); };
+      tr.querySelector('.md').onclick = () => { if (M.boxes.some(b => b.mat === m.id) || usedBy(m.id)) { hint('Materjali kasutatakse kastis, seda ei saa kustutada.'); return; } M.materials.splice(+tr.dataset.i, 1); save(); renderPanel(); };
     });
     $('v3addm').onclick = () => { M.materials.push({id: nid('m'), name: 'Uus materjal', lambda: null, color: PAL[M.materials.length % PAL.length]}); save(); renderPanel(); };
     if ($('v3libm')) $('v3libm').onchange = e => { const m = lib[+e.target.value]; if (m) { M.materials.push({id: nid('m'), name: m.name, lambda: m.lambda ?? null, color: m.color || PAL[M.materials.length % PAL.length]}); save(); renderPanel(); } };
@@ -191,7 +211,9 @@ function renderPanel() {
       ${M.bcs.map((b, i) => `<tr data-i="${i}"><td><input class="cn" value="${esc(b.name)}"></td><td><input class="ct" value="${b.T}" inputmode="decimal"></td><td><input class="cr" value="${b.Rs}" inputmode="decimal"></td><td><button class="cd">✕</button></td></tr>`).join('')}</table>
       <button id="v3addc">+ Lisa piirtingimus</button>
       <h4>Piirtsoonid</h4><p class="note">Välispinna tahk saab esimese tsooni piirtingimuse, mille kasti sees on tahu keskpunkt (mm; tühi lahter = piiramata). Kui suunad on märgitud, arvestatakse ainult nende välisnormaaliga tahke. Tsoonita välispind on adiabaatne (lõikepind).</p>
-      ${M.zones.map((z, i) => `<div class="v3box" data-i="${i}"><div class="flex"><select class="zb">${bcOpts(z.bc)}</select><span style="flex:1"></span><button class="zu" title="Üles">↑</button><button class="zd">✕</button></div>
+      <p class="note"><b>Õhuruum klõpsuga:</b> vali piirtingimus ja klõpsa 3D-vaates pinnal – piirtingimuse saavad kõik pinnad, mis piirnevad sama õhuruumiga arvutuskastis (nt kogu toa- või välispind). Arvutuskasti servad on lõikepinnad (adiabaatsed).</p>
+      <div class="flex" style="gap:6px;margin-bottom:8px"><select id="v3pickbc">${bcOpts(M.bcs[0] && M.bcs[0].id)}</select><button id="v3pick" class="${pick ? 'pri' : ''}">${pick ? 'Klõpsa pinnal… (Esc)' : '+ Õhuruum klõpsuga'}</button></div>
+      ${M.zones.map((z, i) => z.seed ? `<div class="v3box" data-i="${i}"><div class="flex"><select class="zb">${bcOpts(z.bc)}</select><span style="flex:1;color:#7a8491">õhuruum · ${mm(z.seed[0])}; ${mm(z.seed[1])}; ${mm(z.seed[2])} mm</span><button class="zu" title="Üles">↑</button><button class="zd">✕</button></div></div>` : `<div class="v3box" data-i="${i}"><div class="flex"><select class="zb">${bcOpts(z.bc)}</select><span style="flex:1"></span><button class="zu" title="Üles">↑</button><button class="zd">✕</button></div>
         <div class="v3xyz"><span>x</span>${num(zv(z.min[0]), '', 'data-a="0" data-e="min"')}${num(zv(z.max[0]), '', 'data-a="0" data-e="max"')}<span>y</span>${num(zv(z.min[1]), '', 'data-a="1" data-e="min"')}${num(zv(z.max[1]), '', 'data-a="1" data-e="max"')}<span>z</span>${num(zv(z.min[2]), '', 'data-a="2" data-e="min"')}${num(zv(z.max[2]), '', 'data-a="2" data-e="max"')}</div>
         <div class="v3norm">${NORM.map(n => `<label><input type="checkbox" data-n="${n}"${(z.normals || []).includes(n) ? ' checked' : ''}>${n}</label>`).join('')}</div></div>`).join('')}
       <button id="v3addz">+ Lisa piirtsoon</button>`;
@@ -216,6 +238,7 @@ function renderPanel() {
       });
       el.querySelectorAll('.v3norm input').forEach(cb => cb.onchange = () => { z.normals = [...el.querySelectorAll('.v3norm input:checked')].map(x => x.dataset.n); save(); stale(); });
     });
+    $('v3pick').onclick = () => { pick = pick ? null : {bc: $('v3pickbc').value}; hint(pick ? 'Klõpsa 3D-vaates pinnal, mille ees olev õhuruum saab valitud piirtingimuse.' : ''); renderPanel(); };
     $('v3addz').onclick = () => { if (!M.bcs.length) return; M.zones.push({id: nid('z'), bc: M.bcs[0].id, min: [-I, -I, -I], max: [I, I, I], normals: []}); save(); renderPanel(); };
   } else renderRes();
 }
@@ -247,24 +270,113 @@ function renderRes() {
     <p class="note">Lõplike mahtude meetod mitteühtlasel ristvõrgul: ${R.cells.toLocaleString(loc())} rakku, ${R.iter} iteratsiooni, energiabilansi viga ${R.balance.toExponential(1)} W, ${fmt(R.ms / 1000, 1)} s. Meetod läbib EN ISO 10211:2017 3D-valideerimisjuhtumid 3 ja 4.</p>`;
 }
 
+// ---------- imporditud elemendid ja arvutuskast ----------
+function elBounds(list) {
+  const mn = [I, I, I], mx = [-I, -I, -I];
+  for (const e of list) for (const t of e.solids) for (let q = 0; q < t.length; q += 3) for (let a = 0; a < 3; a++) { const v = t[q + a]; if (v < mn[a]) mn[a] = v; if (v > mx[a]) mx[a] = v; }
+  return {min: mn, max: mx};
+}
+function renderElements(p) {
+  const els = M.elements || [];
+  const d = M.domain;
+  const box = `<h4>Arvutuskast</h4><p class="note">Sõlme ümbritsev kast (mm). Selle servad on lõikepinnad (adiabaatsed), seega lõika läbi konstruktsioonide, mitte nende kõrvalt. Õhuruumid peavad jääma kasti sisse.</p>
+    <div class="v3xyz">${[0, 1, 2].map(a => `<span>${'xyz'[a]}</span><input data-a="${a}" data-e="min" value="${d ? mm(d.min[a]) : ''}" inputmode="decimal"><input data-a="${a}" data-e="max" value="${d ? mm(d.max[a]) : ''}" inputmode="decimal">`).join('')}</div>
+    <div class="flex" style="gap:6px;margin:6px 0 10px"><button id="v3dall">Kogu mudel</button><button id="v3dcrop" title="Eemalda elemendid, mis jäävad arvutuskastist täiesti välja">Eemalda kastist välja jäävad</button></div>`;
+  const list = els.length ? `<h4>Imporditud elemendid (${els.length})</h4><p class="note">Hilisem element kirjutab kattumisel varasema üle (läbivad plaadid, talad ja kinnitid on vaikimisi viimased). Klõpsa 3D-vaates elemendil, et see valida.</p>
+    ${els.map((e, i) => `<div class="v3box v3el${e.id === selEl ? ' sel' : ''}" data-i="${i}"><div class="flex"><label class="v3chk"><input type="checkbox" class="eo"${e.on !== false ? ' checked' : ''}></label><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(e.type)}">${esc(e.name)}</b>
+      <label class="v3chk" title="Punktsilla element (χ)"><input type="checkbox" class="eb"${e.bridge ? ' checked' : ''}>χ</label><button class="eu" title="Üles">↑</button><button class="ed" title="Alla">↓</button></div>
+      <div class="note" style="margin:2px 0 0">${esc(e.type.replace(/^Ifc/i, ''))} · ${e.layers ? 'kihid: ' + e.layers.list.map(l => esc(matName(l[2])) + ' ' + Math.round((l[1] - l[0]) * 1000) + ' mm').join(' / ') : esc(matName(e.material) || 'materjal puudub')}</div></div>`).join('')}` : '';
+  p.insertAdjacentHTML('afterbegin', (els.length || d ? box : '') + list + (els.length ? '<h4>Lisakastid</h4>' : ''));
+  p.querySelectorAll('.v3xyz input[data-e]').forEach(inp => { if (!inp.closest('.v3box')) inp.onchange = e => {
+    const v = parseFloat(String(e.target.value).replace(',', '.')); if (!Number.isFinite(v)) return;
+    if (!M.domain) M.domain = {min: [-I, -I, -I], max: [I, I, I]};
+    M.domain[inp.dataset.e][+inp.dataset.a] = v / 1000; save(); stale();
+  }; });
+  if ($('v3dall')) $('v3dall').onclick = () => { const b = elBounds(M.elements || []); if (!Number.isFinite(b.min[0])) return; M.domain = {min: b.min.map(v => v - 0.2), max: b.max.map(v => v + 0.2)}; save(); stale(); renderPanel(); fit(); };
+  if ($('v3dcrop')) $('v3dcrop').onclick = () => {
+    if (!M.domain) return; const D = M.domain, n0 = M.elements.length;
+    M.elements = M.elements.filter(e => { const b = elBounds([e]); return [0, 1, 2].every(a => b.max[a] > D.min[a] && b.min[a] < D.max[a]); });
+    hint(`Eemaldatud ${n0 - M.elements.length} elementi.`); save(); stale(); renderPanel();
+  };
+  p.querySelectorAll('.v3el').forEach(el => {
+    const i = +el.dataset.i, e = M.elements[i];
+    el.onclick = () => { selEl = e.id; selBox = null; p.querySelectorAll('.v3el').forEach(x => x.classList.toggle('sel', x === el)); rebuild(); };
+    el.querySelector('.eo').onchange = ev => { e.on = ev.target.checked; save(); stale(); };
+    el.querySelector('.eb').onchange = ev => { e.bridge = ev.target.checked; save(); RB = null; renderRes(); };
+    el.querySelector('.eu').onclick = ev => { ev.stopPropagation(); if (i > 0) { [M.elements[i - 1], M.elements[i]] = [M.elements[i], M.elements[i - 1]]; save(); stale(); renderPanel(); } };
+    el.querySelector('.ed').onclick = ev => { ev.stopPropagation(); if (i < M.elements.length - 1) { [M.elements[i + 1], M.elements[i]] = [M.elements[i], M.elements[i + 1]]; save(); stale(); renderPanel(); } };
+  });
+}
+const matName = id => { const m = M.materials.find(x => x.id === id); return m ? m.name : id; };
+
+async function importFile(f) {
+  hint('Loen IFC-faili…');
+  try {
+    if (!window.IFCImport) await new Promise((res, rej) => { // IFC-teek laaditakse alles esimesel impordil
+      const sc = document.createElement('script'); sc.src = URL.createObjectURL(new Blob([window.IFC_SRC || ''], {type: 'text/javascript'}));
+      sc.onload = res; sc.onerror = () => rej(new Error('IFC-teegi laadimine ebaõnnestus')); document.head.appendChild(sc);
+    });
+    const {createAPI, readIFC} = window.IFCImport;
+    if (!ifcApi) {
+      const wasm = window.IFC_WASM ? URL.createObjectURL(new Blob([Uint8Array.from(atob(window.IFC_WASM), c => c.charCodeAt(0))], {type: 'application/wasm'})) : null;
+      ifcApi = await createAPI(wasm ? (path => path.endsWith('.wasm') ? wasm : path) : undefined);
+    }
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    const {elements, warnings} = readIFC(ifcApi, bytes);
+    if (!elements.length) { hint('Failist ei leitud 3D-geomeetriaga elemente.'); return; }
+    const remembered = (hooks.recall && hooks.recall()) || {}, big = (hooks.library && hooks.library()) || [];
+    const names = [...new Set(elements.flatMap(e => e.layers ? e.layers.list.map(l => l[2]) : [e.material || 'Materjal puudub']))];
+    const mats = names.map((n, i) => {
+      const key = n.toLowerCase().trim();
+      const hit = remembered[key] || big.find(b => (b.name || '').toLowerCase().trim() === key);
+      return {id: 'ifc:' + n, ifc: n, name: hit ? hit.name : n, lambda: hit ? hit.lambda ?? null : null, color: (hit && hit.color) || PAL[i % PAL.length]};
+    });
+    const els = elements.map(e => ({id: nid('e'), name: e.name, type: e.type, material: 'ifc:' + (e.material || 'Materjal puudub'), layers: e.layers ? {...e.layers, list: e.layers.list.map(l => [l[0], l[1], 'ifc:' + l[2]])} : null, solids: e.solids, on: true}));
+    const b = elBounds(els);
+    M = {name: f.name.replace(/\.ifc$/i, ''), materials: mats, boxes: [], elements: els, domain: {min: b.min.map(v => v - 0.2), max: b.max.map(v => v + 0.2)},
+      bcs: [{id: 'in', name: 'Sisemine', T: 20, Rs: 0.13}, {id: 'out', name: 'Välimine', T: -20, Rs: 0.04}], zones: []};
+    selBox = null; selEl = null; save(); stale(); tab = 'box'; renderPanel(); fit();
+    const miss = mats.filter(m => !(m.lambda > 0)).length;
+    hint(`Imporditud ${els.length} elementi, ${mats.length} materjali${miss ? ` (λ puudub ${miss} materjalil – vaata paneeli „Materjalid“)` : ''}. Määra arvutuskast ja õhuruumid.${warnings.length ? ' ' + warnings.slice(0, 2).join('; ') : ''}`);
+  } catch (e) { hint('IFC lugemine ebaõnnestus: ' + (e && e.message || e)); }
+}
+
+function workerModel(m) {
+  const fin = v => v === I ? 1e9 : v === -I ? -1e9 : v;
+  const solids = (m.elements || []).filter(e => e.on !== false).flatMap(e => e.solids.map(t => ({name: e.name, mat: e.material, layers: e.layers, bridge: !!e.bridge, tris: t})));
+  return {
+    materials: m.materials.map(x => ({id: x.id, name: x.name, lambda: x.lambda})),
+    boxes: m.boxes.map(b => ({mat: b.mat, min: b.min, max: b.max, bridge: !!b.bridge})),
+    solids, domain: m.domain ? {min: m.domain.min.map(fin), max: m.domain.max.map(fin)} : null,
+    bcs: m.bcs.map(b => ({id: b.id, T: b.T, Rs: b.Rs})),
+    zones: m.zones.map(z => z.seed ? {bc: z.bc, seed: z.seed} : {bc: z.bc, min: z.min.map(fin), max: z.max.map(fin), normals: z.normals || []})
+  };
+}
+
 // ---------- arvutus (Web Worker) ----------
 function calc() {
   if (busy) return;
   const err = check(); if (err) { hint(err); return; }
   const opt = ACC[$('v3acc').value] || ACC.norm;
   busy = true; $('v3calc').disabled = true; hint('Arvutan…');
-  const model = JSON.parse(JSON.stringify(M, (k, v) => v === I ? 1e9 : v === -I ? -1e9 : v)); // ±∞ → suur arv (JSON)
+  const model = workerModel(M);
   run(model, opt).then(r => {
     R = r; tab = 'res'; renderPanel(); view = 'T'; $('v3mode').value = 'T'; rebuild(); hint('');
-    if (M.boxes.some(b => b.bridge) && new Set(M.bcs.map(b => b.T)).size === 2) {
+    if ((M.boxes.some(b => b.bridge) || (M.elements || []).some(e => e.bridge && e.on !== false)) && new Set(M.bcs.map(b => b.T)).size === 2) {
       hint('Arvutan võrdlusmudelit ilma „χ“ kastideta…');
-      const ref = {...model, boxes: model.boxes.filter(b => !b.bridge)};
+      const ref = {...model, boxes: model.boxes.filter(b => !b.bridge), solids: model.solids.filter(x => !x.bridge)};
       return run(ref, opt).then(rb => { RB = rb; renderRes(); hint(''); });
     }
   }).catch(e => hint('Arvutus ebaõnnestus: ' + (e && e.message || e))).finally(() => { busy = false; $('v3calc').disabled = false; });
 }
 function check() {
-  if (!M.boxes.length) return 'Lisa vähemalt üks kast.';
+  const els = (M.elements || []).filter(e => e.on !== false);
+  if (!M.boxes.length && !els.length) return 'Lisa vähemalt üks kast või impordi IFC.';
+  for (const e of els) for (const id of e.layers ? e.layers.list.map(l => l[2]) : [e.material]) {
+    const m = M.materials.find(x => x.id === id);
+    if (!m) return `Elemendil „${e.name}“ puudub materjal.`;
+    if (!(m.lambda > 0)) return `Materjalil „${m.name}“ puudub λ (paneel „Materjalid“).`;
+  }
   for (const b of M.boxes) {
     const m = M.materials.find(x => x.id === b.mat);
     if (!m) return `Kastil „${b.name}“ puudub materjal.`;
@@ -304,13 +416,18 @@ function initGL() {
   const dl = new THREE.DirectionalLight(0xffffff, 1.4); dl.position.set(3, -4, 6); scene.add(dl);
   const dl2 = new THREE.DirectionalLight(0xffffff, 0.5); dl2.position.set(-4, 3, -2); scene.add(dl2);
   new ResizeObserver(resize).observe(host);
+  initPick();
   resize(); loop();
 }
 function resize() { const h = $('v3canvas'); if (!h || !renderer) return; const w = h.clientWidth || 1, hh = h.clientHeight || 1; renderer.setSize(w, hh, false); camera.aspect = w / hh; camera.updateProjectionMatrix(); }
 function loop() { cancelAnimationFrame(raf); const f = () => { raf = requestAnimationFrame(f); controls.update(); renderer.render(scene, camera); }; f(); }
 function bounds() {
-  if (!M.boxes.length) return {min: [0, 0, 0], max: [1, 1, 1]};
-  return {min: [0, 1, 2].map(a => Math.min(...M.boxes.map(b => b.min[a]))), max: [0, 1, 2].map(a => Math.max(...M.boxes.map(b => b.max[a])))};
+  const D = M.domain, fin = D && [0, 1, 2].every(a => Number.isFinite(D.min[a]) && Number.isFinite(D.max[a]));
+  if (fin) return {min: [...D.min], max: [...D.max]};
+  const mn = [I, I, I], mx = [-I, -I, -I];
+  for (const b of M.boxes) for (let a = 0; a < 3; a++) { mn[a] = Math.min(mn[a], b.min[a]); mx[a] = Math.max(mx[a], b.max[a]); }
+  if ((M.elements || []).length) { const e = elBounds(M.elements); for (let a = 0; a < 3; a++) { mn[a] = Math.min(mn[a], e.min[a]); mx[a] = Math.max(mx[a], e.max[a]); } }
+  return Number.isFinite(mn[0]) ? {min: mn, max: mx} : {min: [0, 0, 0], max: [1, 1, 1]};
 }
 function fit() {
   if (!camera) return;
@@ -328,67 +445,153 @@ function rebuild() {
   if (group) { scene.remove(group); group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
   group = new THREE.Group(); scene.add(group);
   const useT = view === 'T' && R;
-  const src = useT ? R : (() => { try { return voxelize(M); } catch (e) { return null; } })();
   const b = bounds();
   const plane = cut.axis !== '' ? (() => { const a = +cut.axis, p = b.min[a] + (b.max[a] - b.min[a]) * cut.pos; const n = new THREE.Vector3(); n.setComponent(a, -1); return {a, p, pl: new THREE.Plane(n, p)}; })() : null;
+  // arvutuskasti tasandid (imporditud geomeetria kärpimiseks)
+  // tasandid veidi väljapoole, et kasti piiril olevad tahud ei vilguks
+  const D = M.domain, eps = 1e-4 * Math.max(...b.max.map((v, a) => v - b.min[a])), dPlanes = D ? [0, 1, 2].flatMap(a => { const r = []; if (Number.isFinite(D.min[a])) { const n = new THREE.Vector3(); n.setComponent(a, 1); r.push(new THREE.Plane(n, -D.min[a] + eps)); } if (Number.isFinite(D.max[a])) { const n = new THREE.Vector3(); n.setComponent(a, -1); r.push(new THREE.Plane(n, D.max[a] + eps)); } return r; }) : [];
+  const clips = [...dPlanes, ...(plane ? [plane.pl] : [])];
   const temps = M.bcs.map(x => x.T), lo = Math.min(...temps), hi = Math.max(...temps);
   $('v3leg').innerHTML = useT ? `<div class="v3bar"></div><div class="flex" style="justify-content:space-between"><span>${fmt(lo, 0)} °C</span><span>${fmt(hi, 0)} °C</span></div>` : '';
-  if (!src) return;
-  const {gx, gy, gz, nx, ny, nz} = src.grid, mat = src.mat, G = [gx, gy, gz];
-  const pos = [], col = [];
-  const quad = (a, s, i, j, k, color) => {
-    const I3 = [i, j, k], u = (a + 1) % 3, v = (a + 2) % 3;
-    const w = G[a][I3[a] + (s > 0 ? 1 : 0)];
-    const u0 = G[u][I3[u]], u1 = G[u][I3[u] + 1], v0 = G[v][I3[v]], v1 = G[v][I3[v] + 1];
-    const P = (uu, vv) => { const p = [0, 0, 0]; p[a] = w; p[u] = uu; p[v] = vv; return p; };
-    const q = s > 0 ? [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)] : [P(u0, v0), P(u0, v1), P(u1, v1), P(u1, v0)];
-    for (const t of [0, 1, 2, 0, 2, 3]) { pos.push(...q[t]); col.push(color.r, color.g, color.b); }
+  const matCol = new Map(M.materials.map((m, i) => [m.id, new THREE.Color(m.color || PAL[i % PAL.length])]));
+  const matColIdx = M.materials.map((m, i) => new THREE.Color(m.color || PAL[i % PAL.length]));
+  const accent = new THREE.Color(0x0aa06e);
+  const addMesh = (pos, col, data, opts = {}) => {
+    if (!pos.length) return;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    geo.computeVertexNormals();
+    const cp = opts.noclip ? [] : (opts.clips || clips);
+    const mesh = new THREE.Mesh(geo, opts.basic ? new THREE.MeshBasicMaterial({vertexColors: true, side: THREE.DoubleSide, clippingPlanes: cp}) : new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide, clippingPlanes: cp}));
+    mesh.userData = data; group.add(mesh); return mesh;
   };
-  const matCol = M.materials.map((m, i) => new THREE.Color(m.color || PAL[i % PAL.length]));
-  const idx = (i, j, k) => i + nx * (j + ny * k);
+  // ristvõrgu tahud (kastid või temperatuuritulemus)
+  const gridQuads = (src, colorOf, faces) => {
+    const {gx, gy, gz, nx, ny, nz} = src.grid, G = [gx, gy, gz];
+    const pos = [], col = [], own = [], val = [];
+    const quad = (a, s, i, j, k, c, o, v) => {
+      const I3 = [i, j, k], u = (a + 1) % 3, w2 = (a + 2) % 3, w = G[a][I3[a] + (s > 0 ? 1 : 0)];
+      const u0 = G[u][I3[u]], u1 = G[u][I3[u] + 1], v0 = G[w2][I3[w2]], v1 = G[w2][I3[w2] + 1];
+      const P = (uu, vv) => { const p = [0, 0, 0]; p[a] = w; p[u] = uu; p[w2] = vv; return p; };
+      const q = s > 0 ? [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)] : [P(u0, v0), P(u0, v1), P(u1, v1), P(u1, v0)];
+      for (const t of [0, 1, 2, 0, 2, 3]) { pos.push(...q[t]); col.push(c.r, c.g, c.b); }
+      own.push(o, o); val.push(v, v);
+    };
+    if (faces) for (const f of faces) quad(f[0], f[1], f[2], f[3], f[4], colorOf(f), -1, f[6]);
+    else {
+      const mat = src.mat, owner = src.owner, idx = (i, j, k) => i + nx * (j + ny * k);
+      const solid = (i, j, k) => i >= 0 && j >= 0 && k >= 0 && i < nx && j < ny && k < nz && mat[idx(i, j, k)] >= 0;
+      for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+        const c0 = idx(i, j, k), m = mat[c0]; if (m < 0) continue;
+        const o = owner[c0], sel = o >= 0 && o < M.boxes.length && M.boxes[o].id === selBox;
+        const c = sel ? (matColIdx[m] || new THREE.Color(0x999999)).clone().lerp(accent, 0.45) : (matColIdx[m] || new THREE.Color(0x999999));
+        for (let a = 0; a < 3; a++) for (const s of [-1, 1]) { const n = [i, j, k]; n[a] += s; if (!solid(...n)) quad(a, s, i, j, k, c, o, null); }
+      }
+    }
+    return {pos, col, own, val};
+  };
   if (useT) {
-    for (const f of R.faces) quad(f[0], f[1], f[2], f[3], f[4], tColor(f[6], lo, hi));
+    const q = gridQuads(R, f => tColor(f[6], lo, hi), R.faces);
+    addMesh(q.pos, q.col, {kind: 'T', val: q.val}, {clips: plane ? [plane.pl] : []});
   } else {
-    const solid = (i, j, k) => i >= 0 && j >= 0 && k >= 0 && i < nx && j < ny && k < nz && mat[idx(i, j, k)] >= 0;
-    for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-      const m = mat[idx(i, j, k)]; if (m < 0) continue;
-      const c = matCol[m] || new THREE.Color(0x999999);
-      for (let a = 0; a < 3; a++) for (const s of [-1, 1]) { const n = [i, j, k]; n[a] += s; if (!solid(...n)) quad(a, s, i, j, k, c); }
+    if (M.boxes.length) {
+      let src = null; try { src = voxelize({materials: M.materials, boxes: M.boxes}); } catch (e) { src = null; }
+      if (src) { const q = gridQuads(src, null, null); addMesh(q.pos, q.col, {kind: 'box', own: q.own}); }
+    }
+    for (const e of M.elements || []) {
+      if (e.on === false) continue;
+      const base = matCol.get(e.layers ? e.layers.list[0][2] : e.material) || new THREE.Color(0x999999);
+      const c = e.id === selEl ? base.clone().lerp(accent, 0.5) : base;
+      for (const t of e.solids) {
+        const col = new Float32Array(t.length);
+        for (let q = 0; q < t.length; q += 3) { col[q] = c.r; col[q + 1] = c.g; col[q + 2] = c.b; }
+        // kihilise elemendi värv kihi järgi (kolmnurga keskpunkti järgi)
+        if (e.layers) for (let q = 0; q < t.length; q += 9) {
+          const L = e.layers, cx = (t[q] + t[q + 3] + t[q + 6]) / 3, cy = (t[q + 1] + t[q + 4] + t[q + 7]) / 3, cz = (t[q + 2] + t[q + 5] + t[q + 8]) / 3;
+          const tt = (cx - L.origin[0]) * L.axis[0] + (cy - L.origin[1]) * L.axis[1] + (cz - L.origin[2]) * L.axis[2];
+          const hit = L.list.find(l => tt >= l[0] - 1e-6 && tt <= l[1] + 1e-6); if (!hit) continue;
+          const lc = (matCol.get(hit[2]) || base).clone(); if (e.id === selEl) lc.lerp(accent, 0.5);
+          for (let v = 0; v < 3; v++) { col[q + v * 3] = lc.r; col[q + v * 3 + 1] = lc.g; col[q + v * 3 + 2] = lc.b; }
+        }
+        addMesh(Array.from(t), Array.from(col), {kind: 'el', id: e.id});
+      }
     }
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  geo.computeVertexNormals();
-  const mt = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide, clippingPlanes: plane ? [plane.pl] : []});
-  group.add(new THREE.Mesh(geo, mt));
-  // lõikepind
+  // lõikepind (ristvõrgust)
   if (plane) {
-    const a = plane.a, g = G[a]; let s = 0; while (s < g.length - 2 && g[s + 1] < plane.p) s++;
-    const sp = [], sc = [], u = (a + 1) % 3, v = (a + 2) % 3, n = [nx, ny, nz];
-    for (let iu = 0; iu < n[u]; iu++) for (let iv = 0; iv < n[v]; iv++) {
-      const I3 = [0, 0, 0]; I3[a] = s; I3[u] = iu; I3[v] = iv;
-      const c = idx(...I3), m = mat[c]; if (m < 0) continue;
-      const color = useT ? tColor(R.T[c], lo, hi) : (matCol[m] || new THREE.Color(0x999999));
-      const P = (uu, vv) => { const p = [0, 0, 0]; p[a] = plane.p; p[u] = uu; p[v] = vv; return p; };
-      const q = [P(G[u][iu], G[v][iv]), P(G[u][iu + 1], G[v][iv]), P(G[u][iu + 1], G[v][iv + 1]), P(G[u][iu], G[v][iv + 1])];
-      for (const t of [0, 1, 2, 0, 2, 3]) { sp.push(...q[t]); sc.push(color.r, color.g, color.b); }
+    let src = null;
+    if (useT) src = R; else { try { const vm = workerModel(M); src = (vm.boxes.length || vm.solids.length) ? voxelize(vm) : null; } catch (e) { src = null; } }
+    if (src && src.grid.nx * src.grid.ny * src.grid.nz < 4e6) {
+      const {gx, gy, gz, nx, ny, nz} = src.grid, G = [gx, gy, gz], mat = src.mat, idx = (i, j, k) => i + nx * (j + ny * k);
+      const a = plane.a, g = G[a]; let sl = 0; while (sl < g.length - 2 && g[sl + 1] < plane.p) sl++;
+      const sp = [], sc = [], u = (a + 1) % 3, v = (a + 2) % 3, n = [nx, ny, nz];
+      for (let iu = 0; iu < n[u]; iu++) for (let iv = 0; iv < n[v]; iv++) {
+        const I3 = [0, 0, 0]; I3[a] = sl; I3[u] = iu; I3[v] = iv;
+        const c = idx(...I3), m = mat[c]; if (m < 0) continue;
+        const color = useT ? tColor(R.T[c], lo, hi) : (matColIdx[m] || new THREE.Color(0x999999));
+        const P = (uu, vv) => { const p = [0, 0, 0]; p[a] = plane.p; p[u] = uu; p[v] = vv; return p; };
+        const q = [P(G[u][iu], G[v][iv]), P(G[u][iu + 1], G[v][iv]), P(G[u][iu + 1], G[v][iv + 1]), P(G[u][iu], G[v][iv + 1])];
+        for (const t of [0, 1, 2, 0, 2, 3]) { sp.push(...q[t]); sc.push(color.r, color.g, color.b); }
+      }
+      addMesh(sp, sc, {kind: 'cut'}, {basic: true, noclip: true});
     }
-    const g2 = new THREE.BufferGeometry();
-    g2.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
-    g2.setAttribute('color', new THREE.Float32BufferAttribute(sc, 3));
-    group.add(new THREE.Mesh(g2, new THREE.MeshBasicMaterial({vertexColors: true, side: THREE.DoubleSide})));
   }
-  // kastide servad; valitud kast esile
+  // kastide servad
   for (const bx of M.boxes) {
     const sz = [0, 1, 2].map(a => bx.max[a] - bx.min[a]); if (sz.some(v => !(v > 0))) continue;
     const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(...sz)), new THREE.LineBasicMaterial({color: bx.id === selBox ? 0x0a7d5a : 0x2c3440, transparent: true, opacity: bx.id === selBox ? 1 : 0.35, clippingPlanes: plane ? [plane.pl] : []}));
     e.position.set(...[0, 1, 2].map(a => (bx.min[a] + bx.max[a]) / 2));
     group.add(e);
   }
-  // teljed
-  const s = Math.max(...b.max.map((v, a) => v - b.min[a])) * 0.15;
-  const ax = new THREE.AxesHelper(s); ax.position.set(...b.min); group.add(ax);
+  // arvutuskast
+  if (D && [0, 1, 2].every(a => Number.isFinite(D.min[a]) && Number.isFinite(D.max[a]))) {
+    const sz = [0, 1, 2].map(a => D.max[a] - D.min[a]);
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(...sz)), new THREE.LineDashedMaterial({color: 0xd0471e, dashSize: Math.max(...sz) / 60, gapSize: Math.max(...sz) / 90}));
+    e.computeLineDistances(); e.position.set(...[0, 1, 2].map(a => (D.min[a] + D.max[a]) / 2)); group.add(e);
+  }
+  // õhuruumide märgid
+  const s = Math.max(...b.max.map((v, a) => v - b.min[a]));
+  for (const z of M.zones) if (z.seed) {
+    const bc = M.bcs.find(x => x.id === z.bc), c = bc ? tColor(bc.T, lo, hi) : new THREE.Color(0x888888);
+    const m = new THREE.Mesh(new THREE.SphereGeometry(s * 0.012, 16, 12), new THREE.MeshBasicMaterial({color: c}));
+    m.position.set(...z.seed); group.add(m);
+  }
+  const ax = new THREE.AxesHelper(s * 0.15); ax.position.set(...b.min); group.add(ax);
 }
 
-window.IFX3D = {open, close, TEMPLATES};
+// ---------- klõps 3D-vaates: valik, temperatuur, õhuruumi piirtingimus ----------
+function initPick() {
+  const el = renderer.domElement; let down = null;
+  el.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  el.addEventListener('pointerup', e => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) { down = null; return; }
+    down = null;
+    const r = el.getBoundingClientRect(), ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    const rc = new THREE.Raycaster(); rc.setFromCamera(ndc, camera);
+    const hits = rc.intersectObjects(group.children.filter(o => o.isMesh && o.userData && o.userData.kind), false).filter(h => {
+      const cl = h.object.material.clippingPlanes || []; return cl.every(pl => pl.distanceToPoint(h.point) >= -1e-6);
+    });
+    if (!hits.length) { if (!pick) { selEl = null; selBox = null; rebuild(); renderPanel(); } return; }
+    const h = hits[0], d = h.object.userData;
+    if (pick) {
+      const n = h.face.normal.clone(); if (n.dot(rc.ray.direction) > 0) n.negate();
+      const p = h.point.clone().addScaledVector(n, 0.003);
+      M.zones.push({id: nid('z'), bc: pick.bc, seed: [p.x, p.y, p.z]});
+      const bc = M.bcs.find(x => x.id === pick.bc); pick = null;
+      hint(`Õhuruum lisatud: „${bc ? bc.name : ''}“.`); save(); stale(); tab = 'bc'; renderPanel(); return;
+    }
+    if (d.kind === 'T') { const v = d.val[h.faceIndex >> 1]; hint(`θ = ${fmt(v, 2)} °C · ${mm(h.point.x)}; ${mm(h.point.y)}; ${mm(h.point.z)} mm`); return; }
+    if (d.kind === 'el') { selEl = d.id; selBox = null; const e = M.elements.find(x => x.id === d.id); hint(e ? `${e.name} · ${e.type.replace(/^Ifc/i, '')}` : ''); tab = 'box'; renderPanel(); rebuild(); const row = document.querySelector('#v3d .v3el.sel'); if (row) row.scrollIntoView({block: 'nearest'}); return; }
+    if (d.kind === 'box') { const o = d.own[h.faceIndex >> 1]; if (o >= 0 && M.boxes[o]) { selBox = M.boxes[o].id; selEl = null; hint(M.boxes[o].name); tab = 'box'; renderPanel(); rebuild(); const row = document.querySelector('#v3d .v3box.sel'); if (row) row.scrollIntoView({block: 'nearest'}); } }
+  });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && pick) { pick = null; hint(''); renderPanel(); } });
+}
+
+// testimiseks: maailmapunkt → ekraanipunkt ja vaate suund
+const _test = {
+  screen(p) { const v = new THREE.Vector3(...p).project(camera), r = renderer.domElement.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; },
+  look(dir) { const b = bounds(), c = b.min.map((v, a) => (v + b.max[a]) / 2), s = Math.max(...b.max.map((v, a) => v - b.min[a])); controls.target.set(...c); camera.position.set(c[0] + dir[0] * s * 2.5, c[1] + dir[1] * s * 2.5, c[2] + dir[2] * s * 2.5); controls.update(); renderer.render(scene, camera); },
+  get model() { return M; }, get result() { return R; }
+};
+window.IFX3D = {open, close, TEMPLATES, _test};

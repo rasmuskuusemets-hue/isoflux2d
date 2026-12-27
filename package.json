@@ -1,12 +1,12 @@
 {
   "name": "isoflux2d",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Tasuta 2D-soojussildade ja niiskuse arvutusprogramm",
   "license": "MIT",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node tests/solver.test.js && node tests/matlib.test.js && node tests/dxf.test.js && node tests/fem.test.mjs && node tests/iso10211.test.mjs && node tests/iso10211_3d.test.mjs",
+    "test": "node tests/solver.test.js && node tests/matlib.test.js && node tests/dxf.test.js && node tests/fem.test.mjs && node tests/iso10211.test.mjs && node tests/iso10211_3d.test.mjs && node tests/ifc3d.test.mjs",
     "tauri": "tauri",
     "dev": "tauri dev",
     "release:build": "tauri build"
@@ -22,7 +22,8 @@
     "delaunator": "^5.1.0",
     "jspdf": "^3.0.4",
     "tweetnacl": "^1.0.3",
-    "three": "0.170.0"
+    "three": "0.170.0",
+    "web-ifc": "0.0.81"
   },
   "devDependencies": {
     "@fontsource/inter": "^5",

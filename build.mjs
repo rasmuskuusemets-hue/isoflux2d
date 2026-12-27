@@ -12,6 +12,7 @@ const licb = await build({ entryPoints: ['src/license.mjs'], bundle: true, forma
 const i18n = await build({ entryPoints: ['src/i18n.mjs'], bundle: true, format: 'iife', minify: true, write: false, target: 'es2020' });
 const prof = await build({ entryPoints: ['src/profiles.mjs'], bundle: true, format: 'iife', minify: true, write: false, target: 'es2020' });
 const fem3dSrc = await build({ entryPoints: ['src/fem3d.mjs'], bundle: true, format: 'iife', minify: true, write: false, target: 'es2020' });
+const ifcb = await build({ entryPoints: ['src/ifcimport.mjs'], bundle: true, format: 'iife', minify: true, write: false, target: 'es2020' });
 const app3d = await build({ entryPoints: ['src/app3d.mjs'], bundle: true, format: 'iife', minify: true, write: false, target: 'es2020' });
 const fem = await build({ entryPoints: ['src/fem.mjs'], bundle: true, format: 'iife', minify: true, write: false, target: 'es2020' });
 const report = await build({ entryPoints: ['src/report.js'], bundle: true, format: 'iife', minify: true, write: false, target: 'es2020', loader: { '.ttf': 'base64' }, external: ['html2canvas', 'dompurify', 'canvg'] });
@@ -37,7 +38,9 @@ const parts = {
   '/*SOLVER*/': readFileSync('src/solver.js', 'utf8'),
   '/*DXF*/': readFileSync('src/dxf.js', 'utf8'),
   '/*FEM*/': fem.outputFiles[0].text,
-  '/*APP3D*/': app3d.outputFiles[0].text,
+  '/*APP3D*/': app3d.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'),
+  '/*IFCSRC*/': JSON.stringify(ifcb.outputFiles[0].text).replace(/<\/script/gi, '<\\/script'),
+  '/*IFCWASM*/': JSON.stringify(readFileSync('node_modules/web-ifc/web-ifc.wasm').toString('base64')),
   '/*FEM3DSRC*/': JSON.stringify(fem3dSrc.outputFiles[0].text).replace(/<\/script/gi, '<\\/script'),
   '/*HATCH*/': hatch.outputFiles[0].text,
   '/*I18N*/': i18n.outputFiles[0].text,
